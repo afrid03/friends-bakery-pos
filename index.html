@@ -2,29 +2,896 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071d17"><title>Friend's Bakery — Billing & POS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
 :root{--bg:#071d17;--panel:#0d2921;--panel2:#12352a;--line:#204538;--green:#16a36a;--lime:#b6ed77;--text:#f2f8f4;--muted:#91aaa0;--white:#fff;--red:#ed7777;--shadow:0 18px 60px #00110d66}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#174b37 0,transparent 38%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}.sidebar{background:#061811d9;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(140deg,var(--lime),#3bbd81);display:grid;place-items:center;color:#06301e;font-weight:900;font-size:19px}.brand b{font:800 17px Manrope}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.8px;margin-top:2px}.navlabel{font-size:10px;letter-spacing:1.8px;color:#668276;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#9db5aa;padding:12px 13px;text-align:left;border-radius:11px;display:flex;align-items:center;gap:12px;font-weight:600}.nav button.active,.nav button:hover{background:#153b2e;color:var(--lime)}.nav .ico{width:19px;text-align:center;font-size:17px}.sidebottom{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0c281f}.sidebottom small{color:var(--muted)}.sidebottom b{display:block;margin:5px 0}.main{min-width:0;padding:26px 34px 45px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}.eyebrow{font-size:11px;color:var(--lime);letter-spacing:1.8px;text-transform:uppercase;font-weight:700}.topbar h1{font:800 26px Manrope;margin:5px 0 0}.topright{display:flex;align-items:center;gap:12px}.datepill,.userpill{background:#0d2921;border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:#b6c9c0;font-size:12px}.avatar{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:10px;background:#b6ed77;color:#10301f;font-weight:800;margin-right:7px}.page{display:none}.page.active{display:block}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:19px}.stat,.panel{background:linear-gradient(145deg,#103127,#0b251d);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat{padding:18px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.staticon{width:31px;height:31px;border-radius:10px;background:#1a4b37;display:grid;place-items:center}.stat strong{display:block;font:800 24px Manrope;margin:13px 0 4px}.positive{font-size:11px;color:var(--lime)}.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.panel{padding:19px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panelhead h3{font:700 15px Manrope;margin:0}.muted{color:var(--muted)}.tiny{font-size:11px}.bars{height:190px;display:flex;align-items:end;gap:12px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.barcol{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px}.bar{width:min(29px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(0deg,#15845a,#b6ed77);min-height:5px}.barcol span{font-size:10px;color:var(--muted)}.activity{display:grid;gap:13px}.activityrow{display:flex;align-items:center;gap:11px}.acticon{width:36px;height:36px;border-radius:11px;background:#174332;display:grid;place-items:center}.activityrow .desc{flex:1}.activityrow b{font-size:12px;display:block}.activityrow small{color:var(--muted);font-size:10px}.activityrow strong{font-size:12px}.btn{padding:11px 15px;border-radius:10px;background:var(--green);color:white;font-weight:700;font-size:12px}.btn:hover{filter:brightness(1.1)}.btn.secondary{background:#173c2f;border:1px solid #2b5946;color:#d9eee3}.btn.ghost{background:transparent;border:1px solid var(--line);color:#c8d8d0}.btn.lime{background:var(--lime);color:#102b1e}.btn.danger{background:#552b2b;color:#ffcaca}.actions{display:flex;gap:8px;flex-wrap:wrap}.sectiontitle{font:800 19px Manrope;margin:0 0 5px}.sectiondesc{color:var(--muted);font-size:12px;margin:0 0 20px}.billing-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:17px;align-items:start}.search{width:100%;background:#081f18;border:1px solid var(--line);border-radius:11px;padding:12px 14px;color:var(--text);outline:none}.search:focus,input:focus,select:focus{border-color:#58bd88}.categoryrow{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}.chip{padding:8px 12px;border:1px solid var(--line);border-radius:30px;background:#0a2119;color:#a9c0b5;font-size:11px}.chip.active{background:#b6ed77;color:#102b1e;border-color:#b6ed77;font-weight:800}.productgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.product{background:#0b241c;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:left;color:var(--text);min-height:112px}.product:hover{border-color:#7bd69f;transform:translateY(-1px)}.product .emoji{font-size:23px;display:block;margin-bottom:8px}.product b{font-size:12px;display:block}.product small{font-size:10px;color:var(--muted)}.product strong{display:block;color:var(--lime);font-size:13px;margin-top:7px}.cart{position:sticky;top:16px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}.field input,.field select{background:#081f18;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);min-width:0;width:100%}.cartitems{display:grid;gap:9px;max-height:260px;overflow:auto;margin:14px 0}.cartitem{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-bottom:1px solid #1c3c30;padding-bottom:9px}.cartitem b{font-size:11px}.cartitem small{display:block;color:var(--muted);font-size:10px}.qty{display:flex;align-items:center;gap:7px}.qty button{width:23px;height:23px;border-radius:7px;background:#1a4734;color:var(--lime)}.qty span{font-size:11px}.totals{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}.totalrow{display:flex;justify-content:space-between;font-size:12px;color:#aac0b5}.totalrow.grand{font-size:18px;color:white;font-weight:800;padding-top:8px}.full{width:100%;margin-top:13px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th{text-align:left;color:#789589;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #1b3a2e;font-size:12px;color:#d5e5dc}td small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#16432f;color:#a9efc4;font-size:10px}.status.udhar{background:#493b20;color:#f4d58b}.empty{text-align:center;color:var(--muted);padding:25px;font-size:12px}.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.settingcard{background:#0b251d;border:1px solid var(--line);border-radius:14px;padding:17px}.settingcard h3{font:700 14px Manrope;margin:0 0 8px}.settingcard p{font-size:11px;color:var(--muted)}.swatches{display:flex;gap:9px;margin-top:13px}.swatch{width:29px;height:29px;border-radius:50%;border:3px solid #eafff2;outline:1px solid #537d67}.modalback{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:18px;z-index:10}.modalback.show{display:grid}.modal{background:#0d2921;border:1px solid #37634e;border-radius:20px;width:min(480px,100%);padding:23px;box-shadow:0 30px 100px #000a}.modal h2{font:800 20px Manrope;margin:0 0 6px}.modal p{color:var(--muted);font-size:12px}.paychoices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.paychoice{padding:12px 5px;background:#102f24;border:1px solid var(--line);border-radius:11px;color:#d7e8de;font-size:11px}.paychoice.active{border-color:var(--lime);background:#1c4933;color:var(--lime)}.qrbox{width:180px;height:180px;background:white;border-radius:12px;margin:15px auto;display:grid;place-items:center;color:#163d2c;text-align:center;padding:15px}.qrbox img{width:150px;height:150px}.payamount{font:800 29px Manrope;text-align:center}.modalactions{display:flex;gap:8px;margin-top:17px}.modalactions>*{flex:1}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#d8f6df;color:#123c25;padding:12px 18px;border-radius:12px;font-size:12px;font-weight:800;display:none;z-index:30;box-shadow:var(--shadow)}.toast.show{display:block}.mobilebar{display:none}.billpaper{background:#fff;color:#17241c;padding:25px;border-radius:12px;font-family:Arial,sans-serif}.billpaper h2{margin:0}.billpaper table{min-width:0}.billpaper td,.billpaper th{color:#17241c;border-color:#ddd}.billpaper th{background:#f1f6f2}.billpaper .muted{color:#68786d}
 @media(max-width:1000px){.app{grid-template-columns:76px 1fr}.sidebar{padding:20px 10px}.brand{padding:0 8px}.brandtext,.navlabel,.nav button .navtext,.sidebottom{display:none}.nav button{justify-content:center;padding:13px 8px}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:680px){.app{display:block;padding-bottom:70px}.sidebar{display:none}.main{padding:18px 14px 28px}.topbar{margin-bottom:20px}.topbar h1{font-size:21px}.datepill{display:none}.topright{gap:4px}.userpill{padding:7px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.billing-layout{grid-template-columns:1fr}.cart{position:static;order:-1}.productgrid{grid-template-columns:repeat(2,1fr)}.product{min-height:105px}.settingsgrid{grid-template-columns:1fr}.mobilebar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:#061811;border-top:1px solid var(--line);padding:7px 3px calc(7px + env(safe-area-inset-bottom));z-index:5}.mobilebar button{background:none;color:#91aaa0;font-size:9px;display:grid;justify-items:center;gap:3px}.mobilebar button span{font-size:18px}.mobilebar button.active{color:var(--lime)}.sectiontitle{font-size:17px}.paychoices{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><div class="app"><aside class="sidebar"><div class="brand"><div class="brandmark">S</div><div class="brandtext"><b>shopflow</b><small>SMART BILLING</small></div></div><div><div class="navlabel">WORKSPACE</div><nav class="nav"><button class="active" data-page="dashboard"><span class="ico">▦</span><span class="navtext">Overview</span></button><button data-page="billing"><span class="ico">＋</span><span class="navtext">New bill</span></button><button data-page="products"><span class="ico">▤</span><span class="navtext">Products</span></button><button data-page="history"><span class="ico">◷</span><span class="navtext">Sales & bills</span></button><button data-page="customers"><span class="ico">♙</span><span class="navtext">Customers</span></button></nav></div><div><div class="navlabel">PREFERENCES</div><nav class="nav"><button data-page="settings"><span class="ico">⚙</span><span class="navtext">Shop settings</span></button></nav></div><div class="sidebottom"><small>YOUR WORKSPACE</small><b id="sideShop">My Store</b><small>Local demo · Data saved on this device</small></div></aside><main class="main"><header class="topbar"><div><div class="eyebrow">GOOD BUSINESS STARTS HERE</div><h1 id="pageTitle">Overview</h1></div><div class="topright"><div class="datepill" id="today"></div><div class="userpill"><span class="avatar">S</span><span id="shopLabel">My Store</span></div></div></header>
+\n/* Friend's Bakery light theme: white surfaces with restrained green accents. */
+:root{--bg:#f5f7f6;--panel:#ffffff;--panel2:#f7faf8;--line:#e1e8e3;--green:#16845a;--lime:#d8f1df;--text:#1d2b23;--muted:#68776e;--white:#ffffff;--red:#c94c4c;--shadow:0 8px 28px rgba(24,52,36,.07)}
+body{background:#f5f7f6!important;color:#1d2b23!important}
+.sidebar{background:#fff!important;border-right:1px solid #e1e8e3!important}
+.brand b,.topbar h1,.panelhead h3,.sectiontitle,.settingcard h3,.modal h2{color:#1d2b23!important}
+.brand small,.navlabel,.muted,.sectiondesc,.stathead,.field label,.product small,.cartitem small,.totalrow,td small,.settingcard p,.modal p{color:#68776e!important}
+.nav button{color:#53645a!important}.nav button.active,.nav button:hover{background:#eaf5ee!important;color:#16734f!important}
+.sidebottom{background:#f7faf8!important;border-color:#e1e8e3!important}.sidebottom small{color:#68776e!important}
+.datepill,.userpill{background:#fff!important;border-color:#e1e8e3!important;color:#425248!important}
+.stat,.panel{background:#fff!important;border:1px solid #e1e8e3!important;box-shadow:0 8px 28px rgba(24,52,36,.07)!important}
+.staticon,.acticon{background:#eaf5ee!important;color:#16734f!important}.positive{color:#16845a!important}
+.bar{background:linear-gradient(0deg,#16845a,#8fd4a9)!important}
+.btn{background:#16845a!important;color:#fff!important}.btn.secondary{background:#edf5ef!important;border:1px solid #d8e6dc!important;color:#24543a!important}.btn.ghost{background:#fff!important;border:1px solid #d8e2db!important;color:#405247!important}.btn.lime{background:#16845a!important;color:#fff!important}.btn.danger{background:#fff0f0!important;color:#a52f2f!important}
+.search,.field input,.field select{background:#fff!important;border:1px solid #d8e2db!important;color:#1d2b23!important}.search::placeholder,.field input::placeholder{color:#89968e!important}
+.chip{background:#f7faf8!important;border-color:#dfe8e1!important;color:#52645a!important}.chip.active{background:#e2f3e7!important;color:#176c49!important;border-color:#b9dec5!important}
+.product{background:#fff!important;border:1px solid #e1e8e3!important;color:#1d2b23!important}.product:hover{border-color:#78bd91!important}.product strong{color:#16845a!important}
+.cartitem{border-bottom-color:#e6ece8!important}.totalrow.grand{color:#1d2b23!important}
+th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443a!important;border-bottom-color:#e8eeea!important}
+.status{background:#e6f5eb!important;color:#176c49!important}.status.udhar{background:#fff4dc!important;color:#805b12!important}.empty{color:#7b8981!important}
+.settingcard{background:#fff!important;border-color:#e1e8e3!important}.modalback{background:rgba(20,32,24,.42)!important}.modal{background:#fff!important;border-color:#dce6df!important;box-shadow:0 24px 70px rgba(20,32,24,.18)!important}
+.paychoice{background:#f7faf8!important;border-color:#dfe8e1!important;color:#34483a!important}.paychoice.active{background:#e5f4e9!important;border-color:#80bd94!important;color:#176c49!important}
+.mobilebar{background:#fff!important;border-top:1px solid #e1e8e3!important;box-shadow:0 -5px 20px rgba(24,52,36,.05)!important}.mobilebar button{color:#68776e!important}.mobilebar button.active{color:#16845a!important}
+#loginScreen{background:#f5f7f6!important}#loginScreen>.panel{background:#fff!important;border:1px solid #e1e8e3!important;box-shadow:0 12px 36px rgba(24,52,36,.1)!important}#loginScreen h2{color:#1d2b23!important}#loginScreen .muted{color:#68776e!important}
+
+</style></head><body>
+<div id="loginScreen" style="position:fixed;inset:0;z-index:1000;background:#071d17;display:grid;place-items:center;padding:20px">
+  <div class="panel" style="width:min(420px,100%);padding:30px">
+    <h2 style="font-family:Manrope;margin:0 0 8px">Friend's Bakery</h2>
+    <p class="muted">Bakery staff login</p>
+    <form id="loginForm">
+      <div class="field"><label for="loginEmail">Email</label><input class="search" id="loginEmail" type="email" required autocomplete="username" placeholder="Enter your email"></div>
+      <div class="field"><label for="loginPassword">Password</label><input class="search" id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password"></div>
+      <p id="loginError" role="alert" style="color:#ed7777;font-size:12px"></p>
+      <button class="btn lime full" id="loginButton" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+<div class="app"><aside class="sidebar"><div class="brand"><div class="brandmark">F</div><div class="brandtext"><b>Friend's Bakery</b><small>BAKERY POS</small></div></div><div><div class="navlabel">WORKSPACE</div><nav class="nav"><button class="active" data-page="dashboard"><span class="ico">▦</span><span class="navtext">Overview</span></button><button data-page="billing"><span class="ico">＋</span><span class="navtext">New bill</span></button><button data-page="products"><span class="ico">▤</span><span class="navtext">Products</span></button><button data-page="history"><span class="ico">◷</span><span class="navtext">Sales & bills</span></button><button data-page="customers"><span class="ico">♙</span><span class="navtext">Customers</span></button><button data-page="udhar"><span class="ico">₹</span><span class="navtext">Udhar</span></button></nav></div><div><div class="navlabel">PREFERENCES</div><nav class="nav"><button data-page="settings"><span class="ico">⚙</span><span class="navtext">Shop settings</span></button></nav></div><div class="sidebottom"><small>YOUR WORKSPACE</small><b id="sideShop">Friend's Bakery</b><small>Cloud products · Bakery workspace</small></div></aside><main class="main"><header class="topbar"><div><div class="eyebrow">GOOD BUSINESS STARTS HERE</div><h1 id="pageTitle">Overview</h1></div><div class="topright"><div class="datepill" id="today"></div><button class="userpill" type="button" onclick="signOutUser()" title="Sign out"><span class="avatar">F</span><span id="shopLabel">Friend&#39;s Bakery</span> · <span id="accountRoleLabel">Signed out</span> · Sign out</button></div></header>
 <section class="page active" id="dashboard"><div class="stats"><div class="stat"><div class="stathead">Today's sales <span class="staticon">↗</span></div><strong id="todaySales">₹0</strong><div class="positive">● Live from saved bills</div></div><div class="stat"><div class="stathead">Bills created <span class="staticon">▤</span></div><strong id="todayBills">0</strong><div class="positive">● Today's transactions</div></div><div class="stat"><div class="stathead">Collected <span class="staticon">✓</span></div><strong id="collected">₹0</strong><div class="positive">● Payments received</div></div><div class="stat"><div class="stathead">Pending / Udhar <span class="staticon">◷</span></div><strong id="pending">₹0</strong><div class="positive">● To be collected</div></div></div><div class="grid2"><div class="panel"><div class="panelhead"><div><h3>Sales overview</h3><div class="tiny muted">Last 7 days · based on your bills</div></div><button class="btn secondary" onclick="go('billing')">＋ New bill</button></div><div class="bars" id="salesBars"></div></div><div class="panel"><div class="panelhead"><h3>Recent activity</h3><button class="btn ghost" onclick="go('history')">View all</button></div><div class="activity" id="recentActivity"><div class="empty">Your latest bills will appear here.</div></div></div></div><div class="panel" style="margin-top:16px"><div class="panelhead"><h3>Quick actions</h3><span class="tiny muted">Everything you need at checkout</span></div><div class="actions"><button class="btn lime" onclick="go('billing')">＋ Create new bill</button><button class="btn secondary" onclick="go('products')">＋ Add product</button><button class="btn secondary" onclick="go('customers')">＋ Add customer</button></div></div></section>
-<section class="page" id="billing"><h2 class="sectiontitle">Create a new bill</h2><p class="sectiondesc">Tap products to add them. Adjust quantities and collect payment your way.</p><div class="billing-layout"><div class="panel"><input id="productSearch" class="search" placeholder="⌕  Search products by name or category…" oninput="renderProducts()"><div class="categoryrow" id="categories"></div><div class="productgrid" id="productGrid"></div></div><div class="panel cart"><div class="panelhead"><h3>Current bill</h3><button class="btn ghost" onclick="clearCart()">Clear</button></div><div class="field"><label>Customer name</label><input id="billCustomer" placeholder="Walk-in customer"></div><div class="field"><label>Phone number (optional)</label><input id="billPhone" placeholder="10-digit mobile number" inputmode="numeric"></div><div id="cartItems" class="cartitems"><div class="empty">Your bill is empty. Add products to get started.</div></div><div class="field"><label>Discount (₹)</label><input id="discount" type="number" min="0" value="0" oninput="renderCart()"></div><div class="totals"><div class="totalrow"><span>Subtotal</span><b id="subtotal">₹0.00</b></div><div class="totalrow"><span>Discount</span><b id="discountVal">−₹0.00</b></div><div class="totalrow grand"><span>Total</span><b id="grandTotal">₹0.00</b></div></div><button class="btn lime full" onclick="openPayment()">Continue to payment →</button></div></div></section>
+<section class="page" id="billing"><h2 class="sectiontitle">Create a new bill</h2><p class="sectiondesc">Tap products to add them. Adjust quantities and collect payment your way.</p><div class="billing-layout"><div class="panel"><input id="productSearch" class="search" placeholder="⌕  Search products by name or category…" oninput="renderProducts()"><div class="categoryrow" id="categories"></div><div class="productgrid" id="productGrid"></div></div><div class="panel cart"><div class="panelhead"><h3>Current bill</h3><button class="btn ghost" onclick="clearCart()">Clear</button></div><div class="field"><label>Customer name</label><input id="billCustomer" placeholder="Walk-in customer"></div><div class="field"><label>Phone number (optional)</label><input id="billPhone" placeholder="10-digit mobile number" inputmode="numeric"></div><div id="cartItems" class="cartitems"><div class="empty">Your bill is empty. Add products to get started.</div></div><div class="field" id="discountField"><label>Discount (₹) · Owner/Manager</label><input id="discount" type="number" min="0" value="0" oninput="renderCart()"></div><div class="totals"><div class="totalrow"><span>Subtotal</span><b id="subtotal">₹0.00</b></div><div class="totalrow"><span>Discount</span><b id="discountVal">−₹0.00</b></div><div class="totalrow" id="taxRow" style="display:none"><span>GST</span><b id="taxAmount">₹0.00</b></div><div class="totalrow grand"><span>Total</span><b id="grandTotal">₹0.00</b></div></div><button class="btn lime full" onclick="openPayment()">Continue to payment →</button></div></div></section>
 <section class="page" id="products"><div class="panelhead"><div><h2 class="sectiontitle">Product catalogue</h2><p class="sectiondesc">Manage products for any kind of shop.</p></div><button class="btn lime" onclick="addProductPrompt()">＋ Add product</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="productTable"></tbody></table></div></div></section>
 <section class="page" id="history"><h2 class="sectiontitle">Sales & bills</h2><p class="sectiondesc">Your saved transactions, payment methods and outstanding balances.</p><div class="panel"><div class="panelhead"><input class="search" style="max-width:320px" id="billSearch" placeholder="Search bill or customer…" oninput="renderHistory()"><button class="btn secondary" onclick="exportCSV()">↓ Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Bill no.</th><th>Customer</th><th>Date</th><th>Total</th><th>Paid</th><th>Payment</th><th>Action</th></tr></thead><tbody id="historyTable"></tbody></table></div></div></section>
-<section class="page" id="customers"><div class="panelhead"><div><h2 class="sectiontitle">Customers</h2><p class="sectiondesc">Customer details and outstanding Udhar balances.</p></div><button class="btn lime" onclick="addCustomerPrompt()">＋ Add customer</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Total purchases</th><th>Pending</th></tr></thead><tbody id="customerTable"></tbody></table></div></div></section>
-<section class="page" id="settings"><h2 class="sectiontitle">Shop settings</h2><p class="sectiondesc">Personalize your workspace and customer invoices.</p><div class="settingsgrid"><div class="settingcard"><h3>Shop information</h3><p>This information appears on your printed bills.</p><div class="field"><label>Shop name</label><input id="setShop" value="Friend's Bakery"></div><div class="field"><label>Phone</label><input id="setPhone" placeholder="Shop phone"></div><div class="field"><label>Address</label><input id="setAddress" placeholder="Shop address"></div><div class="field"><label>UPI ID</label><input id="setUpi" placeholder="yourname@upi"></div><button class="btn lime" onclick="saveSettings()">Save shop details</button></div><div class="settingcard"><h3>Invoice appearance</h3><p>Choose a color for your customer-facing bill.</p><div class="swatches"><button class="swatch" style="background:#137b50" onclick="setAccent('#137b50')"></button><button class="swatch" style="background:#3156b8" onclick="setAccent('#3156b8')"></button><button class="swatch" style="background:#b35c2c" onclick="setAccent('#b35c2c')"></button><button class="swatch" style="background:#7439a6" onclick="setAccent('#7439a6')"></button></div><div class="field"><label>Invoice footer note</label><input id="setFooter" value="Thank you for shopping with us!"></div><button class="btn secondary" onclick="saveSettings()">Save invoice design</button></div><div class="settingcard"><h3>Data & privacy</h3><p>Demo data is stored locally in this browser. No payment is processed and no customer data is sent to a server.</p><button class="btn secondary" onclick="exportBackup()">Download data backup</button></div><div class="settingcard"><h3>About ShopFlow</h3><p>Responsive point-of-sale starter for grocery, fashion, electronics, pharmacy, restaurants and general retail.</p><p class="tiny">Prototype v1.0 · INR · Local device storage</p></div></div></section>
+<section class="page" id="udhar"><h2 class="sectiontitle">Udhar collection</h2><p class="sectiondesc">View customer balances, review payment history, and record collections.</p><div class="panel"><div class="panelhead"><input id="udharSearch" class="search" style="max-width:320px" placeholder="Search customer or bill…" oninput="renderUdhar()"><select id="udharSort" class="search" style="max-width:220px" onchange="renderUdhar()"><option value="oldest">Oldest first</option><option value="newest">Newest first</option><option value="high">Balance: high to low</option><option value="low">Balance: low to high</option></select></div><div class="tablewrap"><table><thead><tr><th>Bill no.</th><th>Customer</th><th>Bill total</th><th>Paid</th><th>Balance due</th><th>Action</th></tr></thead><tbody id="udharTable"></tbody></table></div></div></section>
+<section class="page" id="customers"><div class="panelhead"><div><h2 class="sectiontitle">Customers</h2><p class="sectiondesc">Customer details and outstanding Udhar balances.</p></div><button class="btn lime" onclick="addCustomerPrompt()">＋ Add customer</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Total purchases</th><th>Pending</th><th>Statement</th></tr></thead><tbody id="customerTable"></tbody></table></div></div></section>
+<section class="page" id="settings"><h2 class="sectiontitle">Shop settings</h2><p class="sectiondesc">Manage bakery details, GST, invoices, and payment display.</p><div class="settingsgrid"><div class="settingcard"><h3>Shop information</h3><p>This information appears on printed and shared bills.</p><div class="field"><label>Shop name</label><input id="setShop" value="Friend's Bakery"></div><div class="field"><label>Phone</label><input id="setPhone" placeholder="Shop phone"></div><div class="field"><label>Address</label><input id="setAddress" placeholder="Shop address"></div><div class="field"><label>UPI ID</label><input id="setUpi" placeholder="yourname@upi"></div><button class="btn lime" onclick="saveSettings()">Save shop details</button></div><div class="settingcard"><h3>GST and invoices</h3><p>GST is added on top of listed prices and displayed separately on the bill.</p><div class="field"><label>GSTIN (optional)</label><input id="setGstNumber" placeholder="GST registration number"></div><div class="field"><label>Invoice prefix</label><input id="setInvoicePrefix" value="FB"></div><div class="field"><label><input id="setGstEnabled" type="checkbox" style="width:auto;margin-right:8px">Enable GST for new bills</label></div><div class="swatches"><button class="swatch" style="background:#137b50" onclick="setAccent('#137b50')"></button><button class="swatch" style="background:#3156b8" onclick="setAccent('#3156b8')"></button><button class="swatch" style="background:#b35c2c" onclick="setAccent('#b35c2c')"></button><button class="swatch" style="background:#7439a6" onclick="setAccent('#7439a6')"></button></div><div class="field"><label>Invoice footer note</label><input id="setFooter" value="Thank you for shopping with us!"></div><button class="btn secondary" onclick="saveSettings()">Save invoice settings</button></div><div class="settingcard"><h3>Data & privacy</h3><p>Cloud records are scoped to your bakery. No payment is processed or automatically verified by this app. Keep a regular backup of your records.</p><button class="btn secondary" onclick="exportBackup()">Download data backup</button><button class="btn ghost" style="margin-left:8px" onclick="showPriceAudit()">Price override audit</button></div><div class="settingcard"><h3>About Friend's Bakery POS</h3><p>Online-first bakery billing with staff roles, inventory, customer accounts and Udhar collections.</p><p class="tiny">INR · Supabase cloud data</p></div></div></section>
 </main></div><nav class="mobilebar"><button class="active" data-page="dashboard"><span>▦</span>Home</button><button data-page="billing"><span>＋</span>New bill</button><button data-page="products"><span>▤</span>Products</button><button data-page="history"><span>◷</span>Bills</button><button data-page="settings"><span>⚙</span>Settings</button></nav>
-<div class="modalback" id="paymentModal"><div class="modal"><div class="panelhead"><div><div class="eyebrow">CHECKOUT</div><h2>Collect payment</h2></div><button class="btn ghost" onclick="closePayment()">✕</button></div><div class="payamount" id="payTotal">₹0.00</div><p style="text-align:center">Choose how your customer wants to pay.</p><div class="paychoices"><button class="paychoice active" data-method="UPI" onclick="chooseMethod('UPI')">▦<br>UPI</button><button class="paychoice" data-method="Cash" onclick="chooseMethod('Cash')">₹<br>Cash</button><button class="paychoice" data-method="Card" onclick="chooseMethod('Card')">▣<br>Card</button><button class="paychoice" data-method="Udhar" onclick="chooseMethod('Udhar')">◷<br>Udhar</button></div><div class="field"><label>Amount received now (₹)</label><input id="receivedAmount" type="number" min="0" oninput="updatePaymentPreview()"></div><div class="field"><label>Payment note (optional)</label><input id="paymentNote" placeholder="e.g. UPI ref, cash received by…"></div><div class="actions"><button class="btn secondary" onclick="addSplit()">＋ Add another payment method</button></div><div id="splitRows"></div><div class="totalrow" style="margin-top:12px"><span>Paid now</span><b id="paidPreview">₹0.00</b></div><div class="totalrow"><span>Balance / Udhar</span><b id="balancePreview">₹0.00</b></div><div id="qrArea" style="display:none"><div class="qrbox" id="qrbox">UPI QR preview</div><div class="tiny muted" style="text-align:center" id="upiString"></div></div><div class="modalactions"><button class="btn ghost" onclick="closePayment()">Back to bill</button><button class="btn lime" onclick="completeSale()">Save bill ✓</button></div></div></div>
+<div class="modalback" id="paymentModal"><div class="modal"><div class="panelhead"><div><div class="eyebrow">CHECKOUT</div><h2>Collect payment</h2></div><button class="btn ghost" onclick="closePayment()">✕</button></div><div class="payamount" id="payTotal">₹0.00</div><p style="text-align:center">Choose how your customer wants to pay.</p><div class="paychoices"><button class="paychoice active" data-method="UPI" onclick="chooseMethod('UPI')">▦<br>UPI</button><button class="paychoice" data-method="Cash" onclick="chooseMethod('Cash')">₹<br>Cash</button><button class="paychoice" data-method="Card" onclick="chooseMethod('Card')">▣<br>Card</button><button class="paychoice" data-method="Bank Transfer" onclick="chooseMethod('Bank Transfer')">↗<br>Bank</button><button class="paychoice" data-method="Udhar" onclick="chooseMethod('Udhar')">◷<br>Udhar</button></div><div class="field"><label>Amount received now (₹)</label><input id="receivedAmount" type="number" min="0" oninput="updatePaymentPreview()"></div><div class="field"><label>Payment note (optional)</label><input id="paymentNote" placeholder="e.g. UPI ref, cash received by…"></div><div class="actions"><button class="btn secondary" onclick="addSplit()">＋ Add another payment method</button></div><div id="splitRows"></div><div class="totalrow" style="margin-top:12px"><span>Paid now</span><b id="paidPreview">₹0.00</b></div><div class="totalrow"><span>Balance / Udhar</span><b id="balancePreview">₹0.00</b></div><div id="qrArea" style="display:none"><div class="qrbox" id="qrbox">UPI QR preview</div><div class="tiny muted" style="text-align:center" id="upiString"></div></div><div class="modalactions"><button class="btn ghost" onclick="closePayment()">Back to bill</button><button class="btn lime" onclick="completeSale()">Save bill ✓</button></div></div></div>
 <div class="modalback" id="invoiceModal"><div class="modal" style="max-height:90vh;overflow:auto"><div class="panelhead"><h2>Bill saved</h2><button class="btn ghost" onclick="closeInvoice()">✕</button></div><div id="invoiceContent"></div><div class="modalactions"><button class="btn secondary" onclick="printInvoice()">Print / PDF</button><button class="btn lime" onclick="shareInvoice()">Share bill</button></div></div></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+   const SUPABASE_URL = 'https://thdfalxdcbydaoiukmrj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_OhbV9TpJzmCLjFfV6IRI9A_pFPd8gQv';
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Bakery account roles
+const OWNER_USER_ID = 'fd581563-a9fc-4a11-aca8-5514c815dcde';
+let currentRole = null;
+let currentUser = null;
+let currentOwnerId = null;
+
+async function loadUserRole(user) {
+  currentUser = user;
+
+  if (user.id === OWNER_USER_ID) {
+    currentRole = 'owner';
+    currentOwnerId = user.id;
+  } else {
+    const { data, error } = await supabaseClient
+      .from('shop_memberships')
+      .select('role, owner_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error('No bakery role is assigned to this account.');
+    currentRole = data.role;
+    currentOwnerId = data.owner_id;
+  }
+
+  applyRoleAccess();
+  await loadSettingsFromCloud();
+  await loadProductsFromCloud();
+  await loadSalesFromCloud();
+  document.getElementById('loginScreen').style.display = 'none';
+
+  const roleNames = { owner: 'Owner', manager: 'Manager', cashier: 'Guest Cashier' };
+  const roleLabel = document.getElementById('accountRoleLabel');
+  if (roleLabel) roleLabel.textContent = roleNames[currentRole] || currentRole;
+  toast('Signed in as ' + (roleNames[currentRole] || currentRole));
+}
+
+function applyRoleAccess() {
+  const isOwner = currentRole === 'owner';
+  const isManager = currentRole === 'manager';
+  const isCashier = currentRole === 'cashier';
+
+  document.querySelectorAll('[data-page]').forEach(el => {
+    const page = el.dataset.page;
+    if (isCashier) {
+      el.style.display = ['billing', 'history', 'udhar'].includes(page) ? '' : 'none';
+    } else if (page === 'settings') {
+      el.style.display = isOwner || isManager ? '' : 'none';
+    } else {
+      el.style.display = '';
+    }
+  });
+
+  const productAdd = document.querySelector('#products .panelhead .btn');
+  if (productAdd) productAdd.style.display = isCashier ? 'none' : '';
+  const customerAdd = document.querySelector('#customers .panelhead .btn');
+  if (customerAdd) customerAdd.style.display = isCashier ? 'none' : '';
+
+  document.querySelectorAll('#dashboard .actions button').forEach(btn => {
+    const label = btn.textContent.toLowerCase();
+    if (label.includes('add product') || label.includes('add customer')) {
+      btn.style.display = isCashier ? 'none' : '';
+    }
+  });
+
+  window.canManageProducts = isOwner || isManager;
+  window.canManageCustomers = isOwner || isManager;
+  document.getElementById('discountField').style.display = isCashier ? 'none' : '';
+  go(isCashier ? 'billing' : 'dashboard');
+}
+
+// Sign in using an account created in Supabase Authentication.
+document.getElementById('loginForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const errorEl = document.getElementById('loginError');
+  const button = document.getElementById('loginButton');
+  errorEl.textContent = '';
+  button.disabled = true;
+  button.textContent = 'Signing in…';
+
+  try {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await loadUserRole(data.user);
+  } catch (err) {
+    await supabaseClient.auth.signOut();
+    clearCachedBakeryData();
+    errorEl.textContent = err.message || 'Unable to sign in.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Sign in';
+  }
+});
+
+// Restore a valid login when the page is reopened.
+(async () => {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    clearCachedBakeryData();
+    document.getElementById('loginError').textContent = 'Could not restore sign-in: ' + error.message;
+    return;
+  }
+  if (!data.session) {
+    clearCachedBakeryData();
+    return;
+  }
+  try {
+    await loadUserRole(data.session.user);
+  } catch (err) {
+    await supabaseClient.auth.signOut();
+    clearCachedBakeryData();
+    document.getElementById('loginError').textContent = err.message || 'Could not load your bakery role.';
+  }
+})();
+
 const seed=[['Fresh Milk','Grocery','🥛',32,40],['Brown Bread','Grocery','🍞',45,24],['Basmati Rice 1kg','Grocery','🍚',110,30],['Apples 1kg','Fruits','🍎',160,18],['Bananas 1 dozen','Fruits','🍌',60,22],['Orange Juice','Beverages','🧃',85,16],['Cotton T-Shirt','Fashion','👕',499,12],['Denim Jeans','Fashion','👖',1199,8],['Wireless Earbuds','Electronics','🎧',1499,7],['Phone Charger','Electronics','🔌',399,15],['Notebook','Stationery','📓',55,60],['Ball Pen','Stationery','🖊️',15,100],['Face Wash','Personal care','🧴',149,20],['Shampoo','Personal care','🫧',199,14],['Coffee','Beverages','☕',120,25]];
-let products=JSON.parse(localStorage.getItem('sf_products')||'null')||seed.map((p,i)=>({id:i+1,name:p[0],category:p[1],emoji:p[2],price:p[3],stock:p[4]}));let bills=JSON.parse(localStorage.getItem('sf_bills')||'[]');let customers=JSON.parse(localStorage.getItem('sf_customers')||'[]');let settings=JSON.parse(localStorage.getItem('sf_settings')||'{"shop":"Friend's Bakery","phone":"","address":"","upi":"","footer":"Thank you for shopping with us!","accent":"#137b50"}');let cart=[],category='All',method='UPI',splits=[],lastBill=null;
+let products=JSON.parse(localStorage.getItem('sf_products')||'null')||[];let bills=JSON.parse(localStorage.getItem('sf_bills')||'[]');let customers=JSON.parse(localStorage.getItem('sf_customers')||'[]');let settings = {
+  shop: "Friend's Bakery",
+  phone: "",
+  email: "",
+  address: "",
+  upi: "",
+  footer: "Thank you for shopping with us!",
+  accent: "#137b50",
+  gstEnabled: false,
+  gstNumber: "",
+  invoicePrefix: "FB",
+  ...JSON.parse(localStorage.getItem('sf_settings') || '{}')
+};let cart=[],category='All',method='UPI',splits=[],lastBill=null;
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});const save=()=>{localStorage.setItem('sf_products',JSON.stringify(products));localStorage.setItem('sf_bills',JSON.stringify(bills));localStorage.setItem('sf_customers',JSON.stringify(customers));localStorage.setItem('sf_settings',JSON.stringify(settings))};
+
+// Products are stored in Supabase and scoped to this bakery owner.
+async function loadProductsFromCloud(){
+  if(!currentOwnerId) return;
+  const [productsResult,variantsResult]=await Promise.all([
+    supabaseClient.from('products').select('id,name,category,sku,price,cost_price,stock_quantity,unit,gst_rate,is_active,low_stock_threshold').eq('owner_id',currentOwnerId).eq('is_active',true).order('name'),
+    supabaseClient.from('product_variants').select('id,product_id,variant_name,sku,price,cost_price,stock_quantity,unit,gst_rate,is_active,base_unit_multiplier').eq('owner_id',currentOwnerId).eq('is_active',true).order('variant_name')
+  ]);
+  if(productsResult.error) throw productsResult.error;
+  if(variantsResult.error) throw variantsResult.error;
+  const variantsByProduct={};
+  (variantsResult.data||[]).forEach(v=>(variantsByProduct[v.product_id]??=[]).push({
+    id:v.id,name:v.variant_name,sku:v.sku||'',price:Number(v.price||0),
+    stock:Number(v.stock_quantity||0),unit:v.unit||'piece',
+    gstRate:Number(v.gst_rate||0),multiplier:Number(v.base_unit_multiplier||1),
+    costPrice:Number(v.cost_price||0)
+  }));
+  products=(productsResult.data||[]).map(p=>({
+    id:p.id,name:p.name,category:p.category||'Bakery',emoji:'🍞',
+    price:Number(p.price||0),stock:Number(p.stock_quantity||0),sku:p.sku||'',
+    unit:p.unit||'piece',costPrice:Number(p.cost_price||0),
+    gstRate:Number(p.gst_rate||0),lowStockThreshold:Number(p.low_stock_threshold||0),
+    variants:variantsByProduct[p.id]||[]
+  }));
+  localStorage.setItem('sf_products',JSON.stringify(products));
+  renderProductTable();renderProducts();
+}
+
+async function loadSettingsFromCloud(){
+  if(!currentOwnerId) return;
+  const {data,error}=await supabaseClient.from('shop_settings')
+    .select('shop_name,address,phone,email,gst_number,invoice_prefix,gst_enabled,upi_id,invoice_footer,invoice_accent')
+    .eq('owner_id',currentOwnerId).maybeSingle();
+  if(error) throw error;
+  if(data){
+    settings={...settings,shop:data.shop_name||"Friend's Bakery",address:data.address||'',
+      phone:data.phone||'',email:data.email||'',gstNumber:data.gst_number||'',invoicePrefix:data.invoice_prefix||'FB',
+      gstEnabled:Boolean(data.gst_enabled),upi:data.upi_id||'',
+      footer:data.invoice_footer||'Thank you for shopping with us!',
+      accent:data.invoice_accent||'#16845a'};
+    save();
+    initSettings();
+  }
+}
+
+// Bills, items, customers and received payments are loaded from Supabase.
+async function loadSalesFromCloud(){
+  if(!currentOwnerId) return;
+  const {data:sales,error:salesError}=await supabaseClient.from('sales')
+    .select('id,owner_id,customer_id,invoice_number,subtotal,discount,tax_amount,total,status,gst_enabled,notes,created_at')
+    .eq('owner_id',currentOwnerId).order('created_at',{ascending:false});
+  if(salesError) throw salesError;
+  const ids=(sales||[]).map(x=>x.id);
+  if(!ids.length){
+    const {data:customerRows,error:customerError}=await supabaseClient.from('customers').select('id,name,phone,address').eq('owner_id',currentOwnerId);
+    if(customerError) throw customerError;
+    bills=[];customers=customerRows||[];save();renderHistory();renderUdhar();renderCustomers();renderDashboard();return;
+  }
+  const [itemsRes,paymentsRes,customersRes]=await Promise.all([
+    supabaseClient.from('sale_items').select('id,sale_id,product_id,variant_id,item_name,quantity,unit_price,original_unit_price,gst_rate,line_total').in('sale_id',ids),
+    supabaseClient.from('payments').select('id,sale_id,payment_method,amount,reference_number,notes,created_at').in('sale_id',ids),
+    supabaseClient.from('customers').select('id,name,phone,address').eq('owner_id',currentOwnerId)
+  ]);
+  if(itemsRes.error) throw itemsRes.error;
+  if(paymentsRes.error) throw paymentsRes.error;
+  if(customersRes.error) throw customersRes.error;
+  customers=customersRes.data||[];
+  const itemsBySale={},paymentsBySale={},customerById={};
+  (customers||[]).forEach(c=>customerById[c.id]=c);
+  (itemsRes.data||[]).forEach(i=>(itemsBySale[i.sale_id]??=[]).push({
+    name:i.item_name,price:Number(i.unit_price||0),originalPrice:Number(i.original_unit_price??i.unit_price??0),
+    qty:Number(i.quantity||0),productId:i.product_id,variantId:i.variant_id
+  }));
+  (paymentsRes.data||[]).forEach(x=>(paymentsBySale[x.sale_id]??=[]).push({method:x.payment_method,amount:Number(x.amount||0),note:x.notes||'',date:x.created_at}));
+  bills=(sales||[]).map(s=>{
+    const customer=customerById[s.customer_id]||{};
+    const pays=paymentsBySale[s.id]||[];
+    const paid=Number(pays.reduce((sum,x)=>sum+x.amount,0).toFixed(2));
+    const total=Number(s.total||0);
+    return {id:s.invoice_number||s.id,cloudSaleId:s.id,customerId:s.customer_id,customer:customer.name||'Walk-in customer',phone:customer.phone||'',date:s.created_at,items:itemsBySale[s.id]||[],subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),taxAmount:Number(s.tax_amount||0),gstEnabled:Boolean(s.gst_enabled),total,paid,balance:Number(Math.max(0,total-paid).toFixed(2)),payments:pays};
+  });
+  save();renderHistory();renderUdhar();renderCustomers();renderDashboard();
+}
+
 document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.getElementById('pageTitle').textContent=({dashboard:'Overview',billing:'New bill',products:'Products',history:'Sales & bills',customers:'Customers',settings:'Shop settings'})[page];if(page==='dashboard')renderDashboard();if(page==='products')renderProductTable();if(page==='history')renderHistory();if(page==='customers')renderCustomers();if(page==='billing'){renderProducts();renderCart()};window.scrollTo(0,0)}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-function renderProducts(){let q=(document.getElementById('productSearch')?.value||'').toLowerCase();let cats=['All',...new Set(products.map(p=>p.category))];document.getElementById('categories').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" onclick="category='${c.replaceAll("'","\\'")}';renderProducts()">${c}</button>`).join('');let list=products.filter(p=>(category==='All'||p.category===category)&&(`${p.name} ${p.category}`).toLowerCase().includes(q));document.getElementById('productGrid').innerHTML=list.map(p=>`<button class="product" onclick="addToCart(${p.id})"><span class="emoji">${p.emoji||'📦'}</span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.stock} in stock</small><strong>${money(p.price)}</strong></button>`).join('')||'<div class="empty">No matching products.</div>'}
-function addToCart(id){let p=products.find(x=>x.id===id),it=cart.find(x=>x.id===id);if(it)it.qty++;else cart.push({...p,qty:1});renderCart()};function changeQty(id,d){let i=cart.find(x=>x.id===id);if(!i)return;i.qty+=d;if(i.qty<=0)cart=cart.filter(x=>x.id!==id);renderCart()};function clearCart(){cart=[];renderCart()};function totals(){let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.max(0,Math.min(sub,Number(document.getElementById('discount')?.value||0)));return{sub,disc,total:sub-disc}}
-function renderCart(){let el=document.getElementById('cartItems');if(!el)return;el.innerHTML=cart.length?cart.map(x=>`<div class="cartitem"><div><b>${esc(x.name)}</b><small>${money(x.price)} each</small></div><div class="qty"><button onclick="changeQty(${x.id},-1)">−</button><span>${x.qty}</span><button onclick="changeQty(${x.id},1)">＋</button></div></div>`).join(''):'<div class="empty">Your bill is empty. Add products to get started.</div>';let t=totals();document.getElementById('subtotal').textContent=money(t.sub);document.getElementById('discountVal').textContent='−'+money(t.disc);document.getElementById('grandTotal').textContent=money(t.total)}
-function openPayment(){if(!cart.length){toast('Add at least one product first');return}let t=totals();method='UPI';splits=[];document.getElementById('payTotal').textContent=money(t.total);document.getElementById('receivedAmount').value=t.total.toFixed(2);document.getElementById('paymentNote').value='';document.querySelectorAll('.paychoice').forEach(x=>x.classList.toggle('active',x.dataset.method==='UPI'));document.getElementById('paymentModal').classList.add('show');updatePaymentPreview()};function closePayment(){document.getElementById('paymentModal').classList.remove('show')};function chooseMethod(m){method=m;document.querySelectorAll('.paychoice').forEach(x=>x.classList.toggle('active',x.dataset.method===m));document.getElementById('qrArea').style.display=m==='UPI'?'block':'none';if(m==='UPI')showQR();updatePaymentPreview()};function updatePaymentPreview(){let total=totals().total,paid=Number(document.getElementById('receivedAmount').value||0)+splits.reduce((s,x)=>s+x.amount,0);document.getElementById('paidPreview').textContent=money(paid);document.getElementById('balancePreview').textContent=money(Math.max(0,total-paid));if(method==='UPI')showQR()};function addSplit(){let amt=Number(prompt('Amount for the additional payment (₹):','0'));if(!amt||amt<=0)return;let m=prompt('Payment method: Cash, UPI, Card or Udhar','Cash');if(!m)return;splits.push({method:m,amount:amt});document.getElementById('splitRows').innerHTML=splits.map(x=>`<div class="totalrow"><span>${esc(x.method)} split</span><b>${money(x.amount)}</b></div>`).join('');updatePaymentPreview()};function showQR(){let upi=settings.upi||'yourshop@upi',amt=Number(document.getElementById('receivedAmount').value||0);let uri=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(settings.shop)}&am=${amt.toFixed(2)}&cu=INR`;document.getElementById('qrArea').style.display='block';document.getElementById('qrbox').innerHTML=`<div style="font-size:12px;font-weight:bold">UPI PAYMENT<br><br><div style="font-size:28px">▦</div><br>${esc(upi)}<br><b>${money(amt)}</b></div>`;document.getElementById('upiString').textContent='Demo QR placeholder · UPI ID: '+upi+' · '+uri}
-function completeSale(){let t=totals(),paid=Number(document.getElementById('receivedAmount').value||0)+splits.reduce((s,x)=>s+x.amount,0);if(paid>t.total+.001){toast('Paid amount cannot exceed bill total');return}let name=document.getElementById('billCustomer').value.trim()||'Walk-in customer',phone=document.getElementById('billPhone').value.trim(),payList=[{method,amount:Number(document.getElementById('receivedAmount').value||0),note:document.getElementById('paymentNote').value.trim()},...splits].filter(x=>x.amount>0);if(paid<t.total)payList.push({method:'Udhar',amount:t.total-paid,note:'Balance pending'});let bill={id:'SF-'+Date.now().toString().slice(-7),date:new Date().toISOString(),customer:name,phone,items:cart.map(x=>({name:x.name,price:x.price,qty:x.qty})),subtotal:t.sub,discount:t.disc,total:t.total,paid,balance:Math.max(0,t.total-paid),payments:payList};bills.unshift(bill);if(name!=='Walk-in customer'){let c=customers.find(x=>x.phone===phone&&phone);if(!c){c={name,phone};customers.push(c)}}lastBill=bill;save();closePayment();cart=[];document.getElementById('billCustomer').value='';document.getElementById('billPhone').value='';document.getElementById('discount').value='0';renderCart();showInvoice(bill);renderDashboard()}
-function showInvoice(b){document.getElementById('invoiceContent').innerHTML=invoiceHTML(b);document.getElementById('invoiceModal').classList.add('show')};function invoiceHTML(b){return `<div class="billpaper" id="printable"><div style="display:flex;justify-content:space-between;gap:10px"><div><h2>${esc(settings.shop)}</h2><p class="muted">${esc(settings.address)}<br>${esc(settings.phone)}</p></div><div style="text-align:right"><b style="color:${settings.accent}">INVOICE</b><p> ${b.id}<br>${new Date(b.date).toLocaleString('en-IN')}</p></div></div><hr style="border:0;border-top:2px solid ${settings.accent}"><p><b>Bill to:</b> ${esc(b.customer)} ${b.phone?' · '+esc(b.phone):''}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:230px;margin-top:15px"><p>Subtotal: <b style="float:right">${money(b.subtotal)}</b></p><p>Discount: <b style="float:right">−${money(b.discount)}</b></p><h3 style="color:${settings.accent}">Total: <span style="float:right">${money(b.total)}</span></h3><p>Paid: <b style="float:right">${money(b.paid)}</b></p><p>Balance: <b style="float:right">${money(b.balance)}</b></p></div><hr><p style="text-align:center">${esc(settings.footer)}</p></div>`};function closeInvoice(){document.getElementById('invoiceModal').classList.remove('show')};function printInvoice(){let html=document.getElementById('printable').outerHTML,w=window.open('','_blank');if(!w){toast('Allow pop-ups to print this bill');return}w.document.write(`<html><head><title>Invoice</title><style>body{font:14px Arial;padding:25px;color:#17241c}.billpaper{max-width:700px;margin:auto}.billpaper table{width:100%;border-collapse:collapse}.billpaper td,.billpaper th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.billpaper th{background:#f1f6f2}p{line-height:1.6}</style></head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};function shareInvoice(){let b=lastBill;if(!b)return;let msg=`${settings.shop}\nBill ${b.id}\nCustomer: ${b.customer}\nTotal: ${money(b.total)}\nPaid: ${money(b.paid)}\nBalance: ${money(b.balance)}\nThank you!`;if(navigator.share)navigator.share({title:'Your bill from '+settings.shop,text:msg}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>toast('Bill summary copied. Paste it in WhatsApp.'));else toast('Share is not available on this browser')}
+function go(page) {
+  // Cashiers can only open Billing and Sales & Bills.
+  if (currentRole === 'cashier' && !['billing', 'history', 'udhar'].includes(page)) {
+    page = 'billing';
+  }
+
+  document.querySelectorAll('.page').forEach(x =>
+    x.classList.toggle('active', x.id === page)
+  );
+
+  document.querySelectorAll('[data-page]').forEach(x =>
+    x.classList.toggle('active', x.dataset.page === page)
+  );
+
+  document.getElementById('pageTitle').textContent = ({
+    dashboard: 'Overview',
+    billing: 'New bill',
+    products: 'Products',
+    history: 'Sales & bills',
+    udhar: 'Udhar collection',
+    customers: 'Customers',
+    settings: 'Shop settings'
+  })[page];
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'products') renderProductTable();
+  if (page === 'history') renderHistory();
+  if (page === 'customers') renderCustomers();
+  if (page === 'udhar') renderUdhar();
+  if (page === 'billing') {
+    renderProducts();
+    renderCart();
+  }
+
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+function catalogEntries(){
+  return products.flatMap(p=>{
+    const base={cartKey:'product:'+p.id,productId:p.id,variantId:null,name:p.name,
+      category:p.category,price:p.price,defaultPrice:p.price,stock:p.stock,
+      productStock:p.stock,variantStock:p.stock,
+      gstRate:p.gstRate||0,multiplier:1,unit:p.unit};
+    return [base,...(p.variants||[]).map(v=>({
+      cartKey:'variant:'+v.id,productId:p.id,variantId:v.id,
+      name:p.name+' — '+v.name,category:p.category,price:v.price,
+      defaultPrice:v.price,stock:v.stock,productStock:p.stock,variantStock:v.stock,gstRate:v.gstRate||0,
+      multiplier:v.multiplier||1,unit:v.unit
+    }))];
+  });
+}
+function renderProducts(){
+  const q=(document.getElementById('productSearch')?.value||'').toLowerCase();
+  const cats=['All',...new Set(products.map(p=>p.category))];
+  document.getElementById('categories').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" onclick="category='${c.replaceAll("'","\\'")}';renderProducts()">${esc(c)}</button>`).join('');
+  const list=catalogEntries().filter(p=>(category==='All'||p.category===category)&&(`${p.name} ${p.category} ${p.unit}`).toLowerCase().includes(q));
+  document.getElementById('productGrid').innerHTML=list.map(p=>`<button class="product" onclick="addToCart('${p.cartKey}')"><span class="emoji">🍞</span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.stock} in stock</small><strong>${money(p.price)}</strong></button>`).join('')||'<div class="empty">No matching products.</div>';
+}
+function addToCart(key){
+  const entry=catalogEntries().find(x=>x.cartKey===key);
+  if(!entry)return;
+  const item=cart.find(x=>x.cartKey===key);
+  if(item)item.qty++;
+  else cart.push({...entry,qty:1,priceOverrideReason:''});
+  renderCart();
+}
+function changeLinePrice(key){
+  const item=cart.find(x=>x.cartKey===key);
+  if(!item)return;
+  const entered=prompt('Selling price for this bill only (₹):',String(item.price));
+  if(entered===null)return;
+  const price=Number(entered);
+  if(!Number.isFinite(price)||price<0){toast('Enter a valid non-negative price');return;}
+  item.price=price;
+  item.priceOverrideReason=price===item.defaultPrice?'':(prompt('Reason for price change (optional):','')||'').trim();
+  renderCart();
+}
+function changeQty(key,delta){
+  const item=cart.find(x=>x.cartKey===key);
+  if(!item)return;
+  item.qty+=delta;
+  if(item.qty<=0)cart=cart.filter(x=>x.cartKey!==key);
+  renderCart();
+}
+function hasStockShortage(){
+  const requiredByProduct=new Map();
+  for(const item of cart){
+    requiredByProduct.set(item.productId,(requiredByProduct.get(item.productId)||0)+item.qty*(item.multiplier||1));
+    if(item.variantId&&item.variantStock<item.qty)return true;
+  }
+  return products.some(product=>(requiredByProduct.get(product.id)||0)>product.stock);
+}
+function clearCart(){cart=[];renderCart()}
+function totals(){
+  const sub=cart.reduce((sum,item)=>sum+Math.round(item.price*item.qty*100)/100,0);
+  const entered=Number(document.getElementById('discount')?.value||0);
+  const disc=currentRole==='cashier'?0:Math.max(0,Math.min(sub,Number.isFinite(entered)?entered:0));
+  const tax=settings.gstEnabled&&sub>0?cart.reduce((sum,item)=>{
+    const line=Math.round(item.price*item.qty*100)/100;
+    return sum+Math.round((line-disc*line/sub)*(item.gstRate||0))/100;
+  },0):0;
+  return{sub,disc,tax,total:Math.round((sub-disc+tax)*100)/100};
+}
+function renderCart(){
+  const el=document.getElementById('cartItems');
+  if(!el)return;
+  el.innerHTML=cart.length?cart.map(item=>`<div class="cartitem"><div><b>${esc(item.name)}</b><small>${money(item.price)} each${item.price!==item.defaultPrice?' · default '+money(item.defaultPrice):''}</small><button class="btn ghost" style="padding:5px 8px;margin-top:5px" onclick="changeLinePrice('${item.cartKey}')">Change bill price</button></div><div class="qty"><button onclick="changeQty('${item.cartKey}',-1)">−</button><span>${item.qty}</span><button onclick="changeQty('${item.cartKey}',1)">＋</button></div></div>`).join(''):'<div class="empty">Your bill is empty. Add products to get started.</div>';
+  const value=totals();
+  document.getElementById('subtotal').textContent=money(value.sub);
+  document.getElementById('discountVal').textContent='−'+money(value.disc);
+  document.getElementById('taxRow').style.display=settings.gstEnabled?'':'none';
+  document.getElementById('taxAmount').textContent=money(value.tax);
+  document.getElementById('grandTotal').textContent=money(value.total);
+}
+function openPayment(){if(!cart.length){toast('Add at least one product first');return}const value=totals();method='UPI';splits=[];document.getElementById('splitRows').innerHTML='';document.getElementById('payTotal').textContent=money(value.total);document.getElementById('receivedAmount').value=value.total.toFixed(2);document.getElementById('paymentNote').value='';document.querySelectorAll('.paychoice').forEach(x=>x.classList.toggle('active',x.dataset.method==='UPI'));document.getElementById('paymentModal').classList.add('show');updatePaymentPreview()}
+function closePayment(){document.getElementById('paymentModal').classList.remove('show')}
+function chooseMethod(selected){method=selected;if(selected==='Udhar')document.getElementById('receivedAmount').value='0';else if(Number(document.getElementById('receivedAmount').value||0)===0)document.getElementById('receivedAmount').value=totals().total.toFixed(2);document.querySelectorAll('.paychoice').forEach(x=>x.classList.toggle('active',x.dataset.method===selected));document.getElementById('qrArea').style.display=selected==='UPI'?'block':'none';if(selected==='UPI')showQR();updatePaymentPreview()}
+function updatePaymentPreview(){const total=totals().total,paid=Number(document.getElementById('receivedAmount').value||0)+splits.reduce((sum,item)=>sum+item.amount,0);document.getElementById('paidPreview').textContent=money(paid);document.getElementById('balancePreview').textContent=money(Math.max(0,total-paid));if(method==='UPI')showQR()}
+function addSplit(){const entered=prompt('Amount for the additional payment (₹):','0');if(entered===null)return;const amount=Number(entered);if(!Number.isFinite(amount)||amount<=0){toast('Enter a valid payment amount');return}const rawMethod=prompt('Payment method: Cash, UPI, Card or Bank Transfer','Cash');if(!rawMethod)return;if(rawMethod.trim().toLowerCase()==='udhar'){toast('Udhar is the unpaid balance; do not add it as a payment.');return}if(!['cash','upi','card','bank transfer'].includes(rawMethod.trim().toLowerCase())){toast('Choose Cash, UPI, Card or Bank Transfer');return}const normalized=rawMethod.trim().toLowerCase(),label=normalized==='bank transfer'?'Bank Transfer':normalized.charAt(0).toUpperCase()+normalized.slice(1);splits.push({method:label,amount});document.getElementById('splitRows').innerHTML=splits.map(item=>`<div class="totalrow"><span>${esc(item.method)} split</span><b>${money(item.amount)}</b></div>`).join('');updatePaymentPreview()}
+function showQR(){
+  const upi=settings.upi.trim(),amount=Number(document.getElementById('receivedAmount').value||0);
+  const qr=document.getElementById('qrbox');
+  document.getElementById('qrArea').style.display='block';
+  qr.replaceChildren();
+  if(!upi){qr.textContent='Add a valid UPI ID in Shop settings to display the payment QR.';document.getElementById('upiString').textContent='';return}
+  if(typeof QRCode==='undefined'){qr.textContent='QR generator unavailable. Check your internet connection.';document.getElementById('upiString').textContent='';return}
+  const uri=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(settings.shop)}&am=${amount.toFixed(2)}&cu=INR`;
+  new QRCode(qr,{text:uri,width:150,height:150,correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('upiString').textContent='UPI ID: '+upi+' · Verify the payment in your UPI app; this POS does not confirm payment automatically.';
+}
+async function completeSale(){
+  if(!currentOwnerId||!currentUser){toast('Please sign in again');return;}
+  const discountInput=Number(document.getElementById('discount').value||0);
+  if(!Number.isFinite(discountInput)||discountInput<0){toast('Enter a valid discount amount');return;}
+  const t=totals();
+  const entered=Number(document.getElementById('receivedAmount').value||0);
+  const paid=entered+splits.reduce((sum,x)=>sum+x.amount,0);
+  if(paid>t.total+.001){toast('Paid amount cannot exceed bill total');return;}
+  if(paid<0||!Number.isFinite(paid)){toast('Enter a valid payment amount');return;}
+  if(String(method).toLowerCase()==='udhar'&&entered>0){toast('Udhar is the unpaid balance; received amount must be zero');return;}
+  if(['owner','manager'].includes(currentRole)&&hasStockShortage()&&
+    !confirm('This bill sells more than the available stock. Approve the sale and record the stock adjustment?'))return;
+  const name=document.getElementById('billCustomer').value.trim()||'Walk-in customer';
+  const phone=document.getElementById('billPhone').value.trim();
+  const payList=[{method,amount:entered,note:document.getElementById('paymentNote').value.trim()},...splits]
+    .filter(x=>x.amount>0 && String(x.method).toLowerCase()!=='udhar');
+  const items=cart.map(item=>({
+    product_id:item.productId,variant_id:item.variantId,
+    quantity:item.qty,unit_price:item.price,
+    price_override_reason:item.priceOverrideReason||null
+  }));
+  const saveButton=document.querySelector('#paymentModal .modalactions .btn.lime');
+  saveButton.disabled=true;
+  saveButton.textContent='Saving…';
+  try{
+    const {data,error}=await supabaseClient.rpc('create_sale',{
+      p_owner_id:currentOwnerId,p_customer_name:name,p_customer_phone:phone||null,
+      p_items:items,p_discount:t.disc,p_gst_enabled:Boolean(settings.gstEnabled),
+      p_payments:payList
+    });
+    if(error)throw error;
+    const saved=data?.[0];
+    if(!saved?.sale_id||!saved?.invoice_number)throw new Error('The sale was not confirmed by the server.');
+    const now=new Date();
+    const bill={id:saved.invoice_number,cloudSaleId:saved.sale_id,date:now.toISOString(),
+      customer:name,phone,items:cart.map(x=>({name:x.name,price:x.price,
+        originalPrice:x.defaultPrice,qty:x.qty,productId:x.productId,variantId:x.variantId})),
+      subtotal:t.sub,discount:t.disc,taxAmount:t.tax,gstEnabled:Boolean(settings.gstEnabled),
+      total:t.total,paid:Number(paid.toFixed(2)),
+      balance:Number(Math.max(0,t.total-paid).toFixed(2)),payments:payList};
+    bills.unshift(bill);
+    if(name!=='Walk-in customer'&&!customers.some(c=>(phone&&c.phone===phone)||(!phone&&c.name===name))) customers.push({name,phone});
+    lastBill=bill;save();closePayment();cart=[];splits=[];
+    document.getElementById('billCustomer').value='';document.getElementById('billPhone').value='';document.getElementById('discount').value='0';
+    document.getElementById('splitRows').innerHTML='';
+    renderCart();
+    showInvoice(bill);
+    try{
+      await Promise.all([loadProductsFromCloud(),loadSalesFromCloud()]);
+      lastBill=bills.find(x=>x.cloudSaleId===saved.sale_id)||bill;
+      showInvoice(lastBill);
+    }catch(refreshError){
+      toast('Bill saved, but refresh failed: '+(refreshError.message||refreshError));
+    }
+  }catch(err){
+    toast('Could not complete bill: '+(err.message||err));
+  }finally{
+    saveButton.disabled=false;
+    saveButton.textContent='Save bill ✓';
+  }
+}
+function showInvoice(b){document.getElementById('invoiceContent').innerHTML=invoiceHTML(b);document.getElementById('invoiceModal').classList.add('show')}
+function invoiceHTML(b){
+  return `<div class="billpaper" id="printable"><div style="display:flex;justify-content:space-between;gap:10px"><div><h2>${esc(settings.shop)}</h2><p class="muted">${esc(settings.address)}<br>${esc(settings.phone)}${settings.gstNumber?'<br>GSTIN: '+esc(settings.gstNumber):''}</p></div><div style="text-align:right"><b style="color:${settings.accent}">INVOICE</b><p>${esc(b.id)}<br>${new Date(b.date).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p></div></div><hr style="border:0;border-top:2px solid ${settings.accent}"><p><b>Bill to:</b> ${esc(b.customer)} ${b.phone?' · '+esc(b.phone):''}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:230px;margin-top:15px"><p>Subtotal: <b style="float:right">${money(b.subtotal)}</b></p><p>Discount: <b style="float:right">−${money(b.discount)}</b></p>${b.gstEnabled?`<p>GST (exclusive): <b style="float:right">${money(b.taxAmount)}</b></p>`:''}<h3 style="color:${settings.accent}">Total: <span style="float:right">${money(b.total)}</span></h3><p>Paid: <b style="float:right">${money(b.paid)}</b></p><p>Balance: <b style="float:right">${money(b.balance)}</b></p></div><hr><p style="text-align:center">${esc(settings.footer)}</p></div>`;
+}
+function closeInvoice(){document.getElementById('invoiceModal').classList.remove('show')}
+function printInvoice(){const printable=document.getElementById('printable')||document.getElementById('invoiceContent');if(!printable||!printable.innerHTML.trim()){toast('Open a bill or statement before printing');return}const html=printable.outerHTML,win=window.open('','_blank');if(!win){toast('Allow pop-ups to print this bill');return}win.document.write(`<html><head><title>Friend's Bakery POS</title><style>body{font:14px Arial;padding:25px;color:#17241c}.billpaper,.tablewrap{max-width:900px;margin:auto}.billpaper table,.tablewrap table{width:100%;border-collapse:collapse}.billpaper td,.billpaper th,.tablewrap td,.tablewrap th{padding:10px;border-bottom:1px solid #ddd;text-align:left}th{background:#f1f6f2}p{line-height:1.6}small{display:block;color:#58665d}</style></head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);win.document.close()}
+function shareInvoice(){const bill=lastBill;if(!bill)return;const message=`${settings.shop}\nBill ${bill.id}\nCustomer: ${bill.customer}\nTotal: ${money(bill.total)}\nPaid: ${money(bill.paid)}\nBalance: ${money(bill.balance)}\nThank you!`;if(navigator.share)navigator.share({title:'Your bill from '+settings.shop,text:message}).catch(error=>{if(error.name!=='AbortError')toast('Could not share bill: '+error.message)});else if(navigator.clipboard)navigator.clipboard.writeText(message).then(()=>toast('Bill summary copied. Paste it in WhatsApp.')).catch(error=>toast('Could not copy bill: '+error.message));else toast('Sharing is not available in this browser')}
 function renderDashboard(){let today=new Date().toDateString(),bs=bills.filter(b=>new Date(b.date).toDateString()===today),sum=arr=>arr.reduce((s,b)=>s+b.total,0),paid=arr=>arr.reduce((s,b)=>s+b.paid,0);document.getElementById('todaySales').textContent=money(sum(bs));document.getElementById('todayBills').textContent=bs.length;document.getElementById('collected').textContent=money(paid(bs));document.getElementById('pending').textContent=money(bs.reduce((s,b)=>s+b.balance,0));let days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(6-i));return d});let vals=days.map(d=>bills.filter(b=>new Date(b.date).toDateString()===d.toDateString()).reduce((s,b)=>s+b.total,0)),max=Math.max(1,...vals);document.getElementById('salesBars').innerHTML=days.map((d,i)=>`<div class="barcol"><div class="bar" style="height:${Math.max(4,vals[i]/max*100)}%" title="${money(vals[i])}"></div><span>${d.toLocaleDateString('en-IN',{weekday:'short'})}</span></div>`).join('');document.getElementById('recentActivity').innerHTML=bills.slice(0,5).map(b=>`<div class="activityrow"><div class="acticon">${b.balance?'◷':'✓'}</div><div class="desc"><b>${esc(b.customer)}</b><small>${b.id} · ${new Date(b.date).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</small></div><strong>${money(b.total)}</strong></div>`).join('')||'<div class="empty">No sales yet. Create your first bill.</div>';document.getElementById('sideShop').textContent=settings.shop;document.getElementById('shopLabel').textContent=settings.shop}
-function renderProductTable(){document.getElementById('productTable').innerHTML=products.map(p=>`<tr><td><b>${p.emoji||'📦'} ${esc(p.name)}</b></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><button class="btn ghost" onclick="editProduct(${p.id})">Edit</button> <button class="btn danger" onclick="deleteProduct(${p.id})">×</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No products yet.</td></tr>'};function addProductPrompt(){let name=prompt('Product name:');if(!name)return;let price=Number(prompt('Selling price (₹):','0'));if(!price||price<0)return;let category=prompt('Category:','General')||'General',stock=Number(prompt('Stock quantity:','0'))||0;products.push({id:Date.now(),name,price,category,stock,emoji:'📦'});save();renderProductTable();renderProducts();toast('Product added')};function editProduct(id){let p=products.find(x=>x.id===id),name=prompt('Product name:',p.name);if(name===null)return;let price=Number(prompt('Price:',p.price));if(!price)return;p.name=name;p.price=price;save();renderProductTable();renderProducts();toast('Product updated')};function deleteProduct(id){if(!confirm('Delete this product?'))return;products=products.filter(p=>p.id!==id);save();renderProductTable();renderProducts()};function renderHistory(){let q=(document.getElementById('billSearch')?.value||'').toLowerCase();document.getElementById('historyTable').innerHTML=bills.filter(b=>(b.id+' '+b.customer).toLowerCase().includes(q)).map(b=>`<tr><td><b>${b.id}</b></td><td>${esc(b.customer)}<small>${esc(b.phone||'')}</small></td><td>${new Date(b.date).toLocaleDateString('en-IN')}</td><td>${money(b.total)}</td><td>${money(b.paid)}</td><td><span class="status ${b.balance?'udhar':''}">${b.balance?'Partial / Udhar':'Paid'}</span></td><td><button class="btn ghost" onclick="lastBill=b;showInvoice(b)">View</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No bills found.</td></tr>'};function renderCustomers(){let rows=customers.map(c=>{let bs=bills.filter(b=>b.phone===c.phone),spent=bs.reduce((s,b)=>s+b.total,0),due=bs.reduce((s,b)=>s+b.balance,0);return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone||'—')}</td><td>${money(spent)}</td><td>${money(due)}</td></tr>`});document.getElementById('customerTable').innerHTML=rows.join('')||'<tr><td colspan="4" class="empty">Customers appear here when you save a bill with customer details.</td></tr>'};function addCustomerPrompt(){let name=prompt('Customer name:');if(!name)return;let phone=prompt('Phone number:','')||'';customers.push({name,phone});save();renderCustomers();toast('Customer added')};function saveSettings(){settings.shop=document.getElementById('setShop').value||'Friend's Bakery';settings.phone=document.getElementById('setPhone').value;settings.address=document.getElementById('setAddress').value;settings.upi=document.getElementById('setUpi').value;settings.footer=document.getElementById('setFooter').value;save();renderDashboard();toast('Shop settings saved')};function setAccent(c){settings.accent=c;save();toast('Invoice color selected')};function exportCSV(){let rows=[['Bill','Customer','Phone','Date','Total','Paid','Balance'],...bills.map(b=>[b.id,b.customer,b.phone,new Date(b.date).toISOString(),b.total,b.paid,b.balance])];download('friends-bakery-sales.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')};function exportBackup(){download('friends-bakery-backup.json',JSON.stringify({products,bills,customers,settings},null,2),'application/json')};function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)};function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function initSettings(){document.getElementById('setShop').value=settings.shop;document.getElementById('setPhone').value=settings.phone;document.getElementById('setAddress').value=settings.address;document.getElementById('setUpi').value=settings.upi;document.getElementById('setFooter').value=settings.footer}initSettings();renderDashboard();renderProducts();
+function renderProductTable(){document.getElementById('productTable').innerHTML=products.map(p=>`<tr><td><b>${p.emoji||'📦'} ${esc(p.name)}</b></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td>${window.canManageProducts ? `<button class="btn ghost" onclick="editProduct('${p.id}')">Edit</button> <button class="btn danger" onclick="deleteProduct('${p.id}')">×</button>` : '<span class="muted">View only</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No products yet.</td></tr>'};async function addProductPrompt(){if(!window.canManageProducts){toast('Your account cannot manage products');return}if(!currentOwnerId){toast('Please sign in again');return}let name=prompt('Product name:');if(!name)return;let price=Number(prompt('Selling price (₹):','0'));if(!Number.isFinite(price)||price<0){toast('Enter a valid price');return}let category=prompt('Category:','Bakery')||'Bakery',stock=Number(prompt('Stock quantity:','0'))||0;const {data,error}=await supabaseClient.from('products').insert({owner_id:currentOwnerId,name:name.trim(),category,price,stock_quantity:stock,cost_price:0,unit:'piece',gst_rate:0,is_active:true}).select('id,name,category,sku,price,cost_price,stock_quantity,unit,gst_rate,is_active').single();if(error){toast('Could not add product: '+error.message);return}products.push({id:data.id,name:data.name,category:data.category||'Bakery',emoji:'📦',price:Number(data.price||0),stock:Number(data.stock_quantity||0),sku:data.sku||'',unit:data.unit||'piece',costPrice:Number(data.cost_price||0),gstRate:Number(data.gst_rate||0)});localStorage.setItem('sf_products',JSON.stringify(products));renderProductTable();renderProducts();toast('Product saved to cloud')};async function editProduct(id){if(!window.canManageProducts){toast('Your account cannot edit products');return}let p=products.find(x=>String(x.id)===String(id));if(!p)return;let name=prompt('Product name:',p.name);if(name===null)return;let price=Number(prompt('Price:',p.price));if(!Number.isFinite(price)||price<0){toast('Enter a valid price');return}let stock=Number(prompt('Stock quantity:',p.stock));if(!Number.isFinite(stock)||stock<0){toast('Enter a valid stock quantity');return}const {data,error}=await supabaseClient.from('products').update({name:name.trim(),price,stock_quantity:stock,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',currentOwnerId).select('id').maybeSingle();if(error){toast('Could not update product: '+error.message);return}if(!data){toast('Product was not updated');return}p.name=name.trim();p.price=price;p.stock=stock;localStorage.setItem('sf_products',JSON.stringify(products));renderProductTable();renderProducts();toast('Product updated in cloud')};async function deleteProduct(id){if(!window.canManageProducts){toast('Your account cannot delete products');return}if(!confirm('Delete this product?'))return;const {error}=await supabaseClient.from('products').update({is_active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',currentOwnerId);if(error){toast('Could not delete product: '+error.message);return}products=products.filter(p=>String(p.id)!==String(id));localStorage.setItem('sf_products',JSON.stringify(products));renderProductTable();renderProducts();toast('Product removed from catalogue')};function openBill(id){const bill=bills.find(item=>String(item.id)===String(id));if(!bill){toast('Bill could not be found');return}lastBill=bill;showInvoice(bill)};function renderHistory(){let q=(document.getElementById('billSearch')?.value||'').toLowerCase();document.getElementById('historyTable').innerHTML=bills.filter(b=>(b.id+' '+b.customer).toLowerCase().includes(q)).map(b=>`<tr><td><b>${b.id}</b></td><td>${esc(b.customer)}<small>${esc(b.phone||'')}</small></td><td>${new Date(b.date).toLocaleDateString('en-IN')}</td><td>${money(b.total)}</td><td>${money(b.paid)}</td><td><span class="status ${b.balance?'udhar':''}">${b.balance?'Partial / Udhar':'Paid'}</span></td><td><button class="btn ghost" onclick="openBill('${esc(b.id)}')">View</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No bills found.</td></tr>'};function renderUdhar(){
+  const outstanding=bills.filter(b=>Number(b.balance||0)>0);
+  document.getElementById('udharTable').innerHTML=outstanding.map(b=>`<tr><td><b>${esc(b.id)}</b></td><td>${esc(b.customer)}<small>${esc(b.phone||'')}</small></td><td>${money(b.total)}</td><td>${money(b.paid)}</td><td><b>${money(b.balance)}</b></td><td><button class="btn lime" onclick="collectUdhar('${esc(b.id)}')">Collect payment</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No outstanding Udhar balances.</td></tr>';
+}
+async function collectUdhar(id){
+  const bill=bills.find(x=>String(x.id)===String(id));
+  if(!bill||Number(bill.balance||0)<=0){toast('No outstanding balance for this bill');renderUdhar();return;}
+  if(!bill.cloudSaleId){toast('This bill is not linked to a cloud sale. Refresh and try again.');return;}
+  const amount=Number(prompt('Outstanding balance: '+money(bill.balance)+'\nEnter amount received (₹):',Number(bill.balance).toFixed(2)));
+  if(!Number.isFinite(amount)||amount<=0){toast('Enter a valid payment amount');return;}
+  if(amount>Number(bill.balance)+0.001){toast('Payment cannot exceed the outstanding balance');return;}
+  const rawMethod=prompt('Payment method: Cash, UPI, Card or Bank Transfer','Cash');
+  if(!rawMethod)return;
+  const allowed=['cash','upi','card','bank transfer'];
+  const chosen=allowed.find(x=>x===rawMethod.trim().toLowerCase());
+  if(!chosen){toast('Choose Cash, UPI, Card or Bank Transfer');return;}
+  const label=chosen==='bank transfer'?'Bank Transfer':chosen.charAt(0).toUpperCase()+chosen.slice(1);
+  const {error:paymentError}=await supabaseClient.from('payments').insert({owner_id:currentOwnerId,sale_id:bill.cloudSaleId,payment_method:label,amount,reference_number:null,notes:'Udhar payment collected'});
+  if(paymentError){toast('Payment was not saved: '+paymentError.message);return;}
+  const newPaid=Number((Number(bill.paid||0)+amount).toFixed(2));
+  const newBalance=Number(Math.max(0,Number(bill.total)-newPaid).toFixed(2));
+  const {error:updateError}=await supabaseClient.from('sales').update({status:newBalance<=0.001?'paid':'partially_paid'}).eq('id',bill.cloudSaleId).eq('owner_id',currentOwnerId);
+  if(updateError){toast('Payment was saved, but bill status update failed: '+updateError.message);await loadSalesFromCloud();return;}
+  await loadSalesFromCloud();
+  const refreshed=bills.find(x=>x.cloudSaleId===bill.cloudSaleId);
+  toast('Payment saved to cloud. Remaining balance: '+money(refreshed?.balance??newBalance));
+}
+function renderCustomers(){
+  const rows=customers.map(c=>{
+    const key=c.phone||'';
+    const bs=bills.filter(b=>key ? b.phone===key : b.customer===c.name);
+    const spent=bs.reduce((sum,b)=>sum+Number(b.total||0),0);
+    const due=bs.reduce((sum,b)=>sum+Number(b.balance||0),0);
+    return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone||'—')}</td><td>${money(spent)}</td><td>${money(due)}</td></tr>`;
+  });
+  document.getElementById('customerTable').innerHTML=rows.join('')||'<tr><td colspan="4" class="empty">Customers appear here when you save a bill with customer details.</td></tr>';
+}
+async function addCustomerPrompt(){
+  if(!window.canManageCustomers){toast('Your account cannot add customers');return;}
+  if(!currentOwnerId||!currentUser){toast('Please sign in again');return;}
+  const enteredName=prompt('Customer name:');
+  if(enteredName===null)return;
+  const name=enteredName.trim();
+  if(!name){toast('Enter a customer name');return;}
+  const enteredPhone=prompt('Phone number (optional):','');
+  if(enteredPhone===null)return;
+  const phone=enteredPhone.trim();
+  if(phone && !/^[0-9+()\-\s]{7,20}$/.test(phone)){
+    toast('Enter a valid phone number');return;
+  }
+  try{
+    let query=supabaseClient.from('customers')
+      .select('id,name,phone,address')
+      .eq('owner_id',currentOwnerId);
+    query=phone ? query.eq('phone',phone) : query.eq('name',name);
+    const {data:existing,error:findError}=await query.maybeSingle();
+    if(findError)throw findError;
+    if(existing){toast('This customer already exists');return;}
+    const {data:newCustomer,error:insertError}=await supabaseClient
+      .from('customers')
+      .insert({owner_id:currentOwnerId,name,phone:phone||null})
+      .select('id,name,phone,address')
+      .single();
+    if(insertError)throw insertError;
+    customers.push(newCustomer);
+    save();
+    renderCustomers();
+    toast('Customer saved to cloud');
+  }catch(err){
+    toast('Could not save customer: '+(err?.message||String(err)));
+  }
+}
+function saveSettings(){settings.shop=document.getElementById('setShop').value||"Friend's Bakery";settings.phone=document.getElementById('setPhone').value;settings.address=document.getElementById('setAddress').value;settings.upi=document.getElementById('setUpi').value;settings.footer=document.getElementById('setFooter').value;save();renderDashboard();toast('Shop settings saved')};function setAccent(c){settings.accent=c;save();toast('Invoice color selected')};function exportCSV(){let rows=[['Bill','Customer','Phone','Date','Total','Paid','Balance'],...bills.map(b=>[b.id,b.customer,b.phone,new Date(b.date).toISOString(),b.total,b.paid,b.balance])];download('friends-bakery-sales.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')};function exportBackup(){download('friends-bakery-backup.json',JSON.stringify({products,bills,customers,settings},null,2),'application/json')};function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)};function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function signOutUser(){
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) { toast(error.message); return; }
+  document.getElementById('loginPassword').value = '';
+  clearCachedBakeryData();
+  document.getElementById('loginScreen').style.display = 'grid';
+  document.getElementById('accountRoleLabel').textContent = 'Signed out';
+}
+function clearCachedBakeryData(){
+  currentRole=null;currentUser=null;currentOwnerId=null;
+  window.canManageProducts=false;window.canManageCustomers=false;
+  products=[];bills=[];customers=[];
+  settings={shop:"Friend's Bakery",phone:'',email:'',address:'',upi:'',
+    footer:'Thank you for shopping with us!',accent:'#137b50',
+    gstEnabled:false,gstNumber:'',invoicePrefix:'FB'};
+  ['sf_products','sf_bills','sf_customers','sf_settings'].forEach(key=>localStorage.removeItem(key));
+  renderProductTable();renderProducts();renderHistory();renderUdhar();renderCustomers();renderDashboard();initSettings();
+}
+window.canManageProducts = false; window.canManageCustomers = false;
+function initSettings(){
+  document.getElementById('setShop').value=settings.shop;
+  document.getElementById('setPhone').value=settings.phone;
+  document.getElementById('setAddress').value=settings.address;
+  document.getElementById('setUpi').value=settings.upi;
+  document.getElementById('setFooter').value=settings.footer;
+  document.getElementById('setGstNumber').value=settings.gstNumber||'';
+  document.getElementById('setInvoicePrefix').value=settings.invoicePrefix||'FB';
+  document.getElementById('setGstEnabled').checked=Boolean(settings.gstEnabled);
+}
+function renderProductTable(){
+  const rows=products.map(product=>{
+    const stockClass=product.stock<=product.lowStockThreshold?'status udhar':'status';
+    const baseRow=`<tr><td><b>🍞 ${esc(product.name)}</b><small>${esc(product.unit)}</small></td><td>${esc(product.category)}</td><td>${money(product.price)}<small>GST ${product.gstRate||0}%</small></td><td><span class="${stockClass}">${product.stock}</span><small>Alert at ${product.lowStockThreshold||0}</small></td><td>${window.canManageProducts?`<button class="btn ghost" onclick="editProduct('${product.id}')">Edit</button> <button class="btn secondary" onclick="adjustProductStock('${product.id}',null,${product.stock})">Stock</button> <button class="btn secondary" onclick="addVariantPrompt('${product.id}')">＋ Variant</button> <button class="btn danger" onclick="deleteProduct('${product.id}')">Archive</button>`:'<span class="muted">View only</span>'}</td></tr>`;
+    const variantRows=(product.variants||[]).map(variant=>`<tr><td>↳ ${esc(product.name)} — ${esc(variant.name)}<small>${esc(variant.unit)} · ×${variant.multiplier} base units</small></td><td>Variant</td><td>${money(variant.price)}<small>GST ${variant.gstRate||0}%</small></td><td>${variant.stock}</td><td>${window.canManageProducts?`<button class="btn ghost" onclick="editVariant('${product.id}','${variant.id}')">Edit</button> <button class="btn secondary" onclick="adjustProductStock('${product.id}','${variant.id}',${variant.stock})">Stock</button> <button class="btn danger" onclick="archiveVariant('${product.id}','${variant.id}')">Archive</button>`:''}</td></tr>`).join('');
+    return baseRow+variantRows;
+  }).join('');
+  document.getElementById('productTable').innerHTML=rows||'<tr><td colspan="5" class="empty">No products yet.</td></tr>';
+}
+async function addProductPrompt(){
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can add products');return}
+  const name=prompt('Product name:');
+  if(name===null)return;
+  if(!name.trim()){toast('Enter a product name');return}
+  const price=Number(prompt('Selling price before GST (₹):','0'));
+  const stock=Number(prompt('Opening stock in base units:','0'));
+  const gstRate=Number(prompt('GST rate (%):','0'));
+  const lowStockThreshold=Number(prompt('Low-stock alert threshold:','0'));
+  const category=prompt('Category:','Bakery')||'Bakery';
+  if(![price,stock,gstRate,lowStockThreshold].every(Number.isFinite)||price<0||stock<0||gstRate<0||gstRate>100||lowStockThreshold<0){toast('Enter valid non-negative amounts and a GST rate up to 100%');return}
+  const {data,error}=await supabaseClient.from('products').insert({
+    owner_id:currentOwnerId,name:name.trim(),category,price,stock_quantity:0,
+    cost_price:0,unit:'piece',gst_rate:gstRate,low_stock_threshold:lowStockThreshold,is_active:true
+  }).select('id').single();
+  if(error){toast('Could not add product: '+error.message);return}
+  if(stock>0){
+    const {error:stockError}=await supabaseClient.rpc('adjust_product_stock',{
+      p_owner_id:currentOwnerId,p_product_id:data.id,p_variant_id:null,
+      p_quantity_delta:stock,p_reason:'Opening stock'
+    });
+    if(stockError){toast('Product was created, but opening stock was not saved: '+stockError.message);await loadProductsFromCloud();return}
+  }
+  await loadProductsFromCloud();
+  toast('Product saved to cloud');
+}
+async function editProduct(id){
+  if(!window.canManageProducts){toast('Your account cannot edit products');return}
+  const product=products.find(item=>item.id===id);
+  if(!product)return;
+  const name=prompt('Product name:',product.name);
+  if(name===null)return;
+  if(!name.trim()){toast('Enter a product name');return}
+  const price=Number(prompt('Selling price before GST (₹):',String(product.price)));
+  const gstRate=Number(prompt('GST rate (%):',String(product.gstRate||0)));
+  const threshold=Number(prompt('Low-stock alert threshold:',String(product.lowStockThreshold||0)));
+  if(![price,gstRate,threshold].every(Number.isFinite)||price<0||gstRate<0||gstRate>100||threshold<0){toast('Enter valid product details');return}
+  const {data,error}=await supabaseClient.from('products')
+    .update({name:name.trim(),price,gst_rate:gstRate,low_stock_threshold:threshold,updated_at:new Date().toISOString()})
+    .eq('id',id).eq('owner_id',currentOwnerId).select('id').maybeSingle();
+  if(error){toast('Could not update product: '+error.message);return}
+  if(!data){toast('Product was not updated');return}
+  await loadProductsFromCloud();
+  toast('Product updated in cloud');
+}
+async function addVariantPrompt(productId){
+  if(!window.canManageProducts){toast('Your account cannot manage variants');return}
+  const name=prompt('Variant name (for example: Pack of 6):');
+  if(name===null)return;
+  if(!name.trim()){toast('Enter a variant name');return}
+  const price=Number(prompt('Variant price before GST (₹):','0'));
+  const openingStock=Number(prompt('Opening stock in variant units:','0'));
+  const multiplier=Number(prompt('Base units deducted per variant sold:','1'));
+  const gstRate=Number(prompt('GST rate (%):','0'));
+  const unit=prompt('Unit name:','piece')||'piece';
+  if(![price,openingStock,multiplier,gstRate].every(Number.isFinite)||price<0||openingStock<0||multiplier<=0||gstRate<0||gstRate>100){toast('Enter valid variant details');return}
+  const {data,error}=await supabaseClient.from('product_variants').insert({
+    owner_id:currentOwnerId,product_id:productId,variant_name:name.trim(),
+    price,cost_price:0,stock_quantity:0,unit,gst_rate:gstRate,
+    base_unit_multiplier:multiplier,is_active:true
+  }).select('id').single();
+  if(error){toast('Could not add variant: '+error.message);return}
+  if(openingStock>0){
+    const {error:stockError}=await supabaseClient.rpc('adjust_product_stock',{
+      p_owner_id:currentOwnerId,p_product_id:productId,p_variant_id:data.id,
+      p_quantity_delta:openingStock,p_reason:'Opening stock'
+    });
+    if(stockError){toast('Variant was created, but opening stock was not saved: '+stockError.message);await loadProductsFromCloud();return}
+  }
+  await loadProductsFromCloud();
+  toast('Variant saved to cloud');
+}
+async function editVariant(productId,variantId){
+  if(!window.canManageProducts){toast('Your account cannot edit variants');return}
+  const variant=products.find(p=>p.id===productId)?.variants?.find(v=>v.id===variantId);
+  if(!variant)return;
+  const name=prompt('Variant name:',variant.name);
+  if(name===null)return;
+  const price=Number(prompt('Price before GST (₹):',String(variant.price)));
+  const multiplier=Number(prompt('Base units deducted per variant sold:',String(variant.multiplier)));
+  const gstRate=Number(prompt('GST rate (%):',String(variant.gstRate||0)));
+  if(!name.trim()||![price,multiplier,gstRate].every(Number.isFinite)||price<0||multiplier<=0||gstRate<0||gstRate>100){toast('Enter valid variant details');return}
+  const {data,error}=await supabaseClient.from('product_variants')
+    .update({variant_name:name.trim(),price,base_unit_multiplier:multiplier,gst_rate:gstRate,updated_at:new Date().toISOString()})
+    .eq('id',variantId).eq('owner_id',currentOwnerId).select('id').maybeSingle();
+  if(error){toast('Could not update variant: '+error.message);return}
+  if(!data){toast('Variant was not updated');return}
+  await loadProductsFromCloud();
+  toast('Variant updated');
+}
+async function adjustProductStock(productId,variantId,currentStock){
+  if(!window.canManageProducts){toast('Only the owner or manager can adjust stock');return}
+  const rawDelta=prompt('Current stock: '+currentStock+'\nEnter quantity to add (positive) or remove (negative):','0');
+  if(rawDelta===null)return;
+  const delta=Number(rawDelta);
+  if(!Number.isFinite(delta)||delta===0){toast('Enter a non-zero valid quantity');return}
+  const reason=prompt('Reason for this stock adjustment:');
+  if(reason===null)return;
+  if(!reason.trim()){toast('A reason is required for stock adjustments');return}
+  const {error}=await supabaseClient.rpc('adjust_product_stock',{
+    p_owner_id:currentOwnerId,p_product_id:productId,p_variant_id:variantId,
+    p_quantity_delta:delta,p_reason:reason.trim()
+  });
+  if(error){toast('Stock was not adjusted: '+error.message);return}
+  await loadProductsFromCloud();
+  toast('Stock adjustment recorded');
+}
+async function archiveVariant(productId,variantId){
+  if(!window.canManageProducts||!confirm('Archive this variant? Existing bills remain unchanged.'))return;
+  const {error}=await supabaseClient.from('product_variants')
+    .update({is_active:false,updated_at:new Date().toISOString()})
+    .eq('id',variantId).eq('owner_id',currentOwnerId);
+  if(error){toast('Could not archive variant: '+error.message);return}
+  await loadProductsFromCloud();
+  toast('Variant archived');
+}
+async function deleteProduct(id){
+  if(!window.canManageProducts||!confirm('Archive this product? Existing bills remain unchanged.'))return;
+  const {error}=await supabaseClient.from('products').update({is_active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',currentOwnerId);
+  if(error){toast('Could not archive product: '+error.message);return}
+  await loadProductsFromCloud();
+  toast('Product archived from catalogue');
+}
+async function saveSettings(){
+  if(!currentOwnerId||!['owner','manager'].includes(currentRole)){toast('Only the owner or manager can save settings');return}
+  const updated={
+    ...settings,
+    shop:document.getElementById('setShop').value.trim()||"Friend's Bakery",
+    phone:document.getElementById('setPhone').value.trim(),
+    address:document.getElementById('setAddress').value.trim(),
+    upi:document.getElementById('setUpi').value.trim(),
+    footer:document.getElementById('setFooter').value.trim()||'Thank you for shopping with us!',
+    gstNumber:document.getElementById('setGstNumber').value.trim(),
+    invoicePrefix:document.getElementById('setInvoicePrefix').value.trim()||'FB',
+    gstEnabled:document.getElementById('setGstEnabled').checked
+  };
+  const {error}=await supabaseClient.rpc('save_shop_settings',{
+    p_owner_id:currentOwnerId,p_shop_name:updated.shop,p_address:updated.address,
+    p_phone:updated.phone,p_email:updated.email||'',p_gst_number:updated.gstNumber,
+    p_invoice_prefix:updated.invoicePrefix,p_gst_enabled:updated.gstEnabled,
+    p_upi_id:updated.upi,p_invoice_footer:updated.footer,p_invoice_accent:updated.accent
+  });
+  if(error){toast('Settings were not saved: '+error.message);return}
+  settings=updated;
+  save();
+  renderDashboard();
+  renderCart();
+  toast('Shop settings saved to cloud');
+}
+function setAccent(color){
+  settings.accent=color;
+  toast('Invoice color selected. Save invoice settings to apply it.');
+}
+function showInvoice(bill){
+  lastBill=bill;
+  document.getElementById('invoiceModal').querySelector('.panelhead h2').textContent='Bill';
+  document.getElementById('invoiceContent').innerHTML=invoiceHTML(bill);
+  document.getElementById('invoiceModal').querySelector('.modalactions').innerHTML='<button class="btn secondary" onclick="printInvoice()">Print / PDF</button><button class="btn lime" onclick="shareInvoice()">Share bill</button>';
+  document.getElementById('invoiceModal').classList.add('show');
+}
+async function showPriceAudit(){
+  if(!['owner','manager'].includes(currentRole)){toast('Only the owner or manager can view price-change history');return}
+  const {data:auditRows,error}=await supabaseClient.from('price_override_audit')
+    .select('sale_item_id,changed_by,original_unit_price,sale_unit_price,reason,created_at')
+    .eq('owner_id',currentOwnerId).order('created_at',{ascending:false}).limit(100);
+  if(error){toast('Could not load price history: '+error.message);return}
+  if(!auditRows?.length){toast('No price overrides have been recorded');return}
+  const itemIds=[...new Set(auditRows.map(row=>row.sale_item_id))];
+  const {data:items,error:itemError}=await supabaseClient.from('sale_items')
+    .select('id,item_name,sale_id').in('id',itemIds);
+  if(itemError){toast('Could not load bill references: '+itemError.message);return}
+  const saleIds=[...new Set((items||[]).map(item=>item.sale_id))];
+  const {data:sales,error:saleError}=await supabaseClient.from('sales')
+    .select('id,invoice_number').in('id',saleIds);
+  if(saleError){toast('Could not load invoice references: '+saleError.message);return}
+  const itemById=Object.fromEntries((items||[]).map(item=>[item.id,item]));
+  const invoiceById=Object.fromEntries((sales||[]).map(sale=>[sale.id,sale.invoice_number]));
+  document.getElementById('invoiceModal').querySelector('.panelhead h2').textContent='Price override history';
+  document.getElementById('invoiceContent').innerHTML=`<div class="tablewrap"><table><thead><tr><th>When</th><th>Bill / item</th><th>Default</th><th>Sold at</th><th>Staff ID</th><th>Reason</th></tr></thead><tbody>${auditRows.map(row=>{const item=itemById[row.sale_item_id]||{};return `<tr><td>${new Date(row.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</td><td>${esc(invoiceById[item.sale_id]||'—')}<small>${esc(item.item_name||'')}</small></td><td>${money(row.original_unit_price)}</td><td>${money(row.sale_unit_price)}</td><td>${esc(row.changed_by)}</td><td>${esc(row.reason||'—')}</td></tr>`}).join('')}</tbody></table></div>`;
+  document.getElementById('invoiceModal').querySelector('.modalactions').innerHTML='<button class="btn secondary" onclick="closeInvoice()">Close</button>';
+  document.getElementById('invoiceModal').classList.add('show');
+}
+async function collectUdhar(invoiceNumber){
+  const bill=bills.find(item=>item.cloudSaleId===invoiceNumber);
+  if(!bill||bill.balance<=0){toast('No outstanding balance for this bill');return}
+  if(!bill.cloudSaleId){toast('This bill is not linked to a cloud sale. Refresh and try again.');return}
+  const entered=prompt('Outstanding balance: '+money(bill.balance)+'\nEnter amount received (₹):',bill.balance.toFixed(2));
+  if(entered===null)return;
+  const amount=Number(entered);
+  if(!Number.isFinite(amount)||amount<=0){toast('Enter a valid payment amount');return}
+  if(amount>bill.balance+.001){toast('Payment cannot exceed the outstanding balance');return}
+  const rawMethod=prompt('Payment method: Cash, UPI, Card or Bank Transfer','Cash');
+  if(!rawMethod)return;
+  const methodValue=rawMethod.trim().toLowerCase();
+  if(!['cash','upi','card','bank transfer'].includes(methodValue)){toast('Choose Cash, UPI, Card or Bank Transfer');return}
+  const note=prompt('Payment note (optional):','Udhar payment collected');
+  if(note===null)return;
+  const {error}=await supabaseClient.rpc('record_sale_payment',{
+    p_owner_id:currentOwnerId,p_sale_id:bill.cloudSaleId,
+    p_method:methodValue,p_amount:amount,p_note:note.trim()||null
+  });
+  if(error){toast('Payment was not saved: '+error.message);return}
+  try{
+    await loadSalesFromCloud();
+    const updated=bills.find(item=>item.cloudSaleId===bill.cloudSaleId);
+    toast('Payment saved. Remaining balance: '+money(updated?.balance??Math.max(0,bill.balance-amount)));
+  }catch(err){toast('Payment was saved, but the latest balance could not be refreshed: '+err.message)}
+}
+function renderUdhar(){
+  const search=(document.getElementById('udharSearch')?.value||'').trim().toLowerCase();
+  const sort=document.getElementById('udharSort')?.value||'oldest';
+  const outstanding=bills.filter(bill=>Number(bill.balance||0)>0&&(`${bill.id} ${bill.customer} ${bill.phone||''}`).toLowerCase().includes(search));
+  outstanding.sort((a,b)=>{
+    if(sort==='high')return b.balance-a.balance;
+    if(sort==='low')return a.balance-b.balance;
+    return sort==='newest'?new Date(b.date)-new Date(a.date):new Date(a.date)-new Date(b.date);
+  });
+  document.getElementById('udharTable').innerHTML=outstanding.map(bill=>{
+    const methods=bill.payments.map(payment=>`${esc(payment.method)} ${money(payment.amount)}`).join(', ');
+    const rawPhone=(bill.phone||'').replace(/\D/g,'');
+    const phone=rawPhone.length===10?'91'+rawPhone:rawPhone;
+    const reminder=`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${bill.customer}, this is a payment reminder from ${settings.shop}. Your outstanding balance is ${money(bill.balance)} for bill ${bill.id}. Thank you.`)}`;
+    return `<tr><td><b>${esc(bill.id)}</b><small>${new Date(bill.date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</small></td><td>${esc(bill.customer)}<small>${esc(bill.phone||'')}</small><small>${methods||'No payments yet'}</small></td><td>${money(bill.total)}</td><td>${money(bill.paid)}</td><td><b>${money(bill.balance)}</b></td><td><button class="btn lime" onclick="collectUdhar('${bill.cloudSaleId}')">Collect payment</button>${phone?` <a class="btn ghost" href="${reminder}" target="_blank" rel="noopener noreferrer">WhatsApp reminder</a>`:''}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="empty">No outstanding Udhar balances match this search.</td></tr>';
+}
+function renderCustomers(){
+  const rows=customers.map(customer=>{
+    const purchases=bills.filter(bill=>customer.id?bill.customerId===customer.id:(customer.phone?bill.phone===customer.phone:bill.customer===customer.name));
+    const spent=purchases.reduce((sum,bill)=>sum+Number(bill.total||0),0);
+    const due=purchases.reduce((sum,bill)=>sum+Number(bill.balance||0),0);
+    return `<tr><td><b>${esc(customer.name)}</b></td><td>${esc(customer.phone||'—')}</td><td>${money(spent)}</td><td>${money(due)}</td><td><button class="btn ghost" onclick="viewCustomerStatement('${esc(customer.id)}')">Statement</button></td></tr>`;
+  });
+  document.getElementById('customerTable').innerHTML=rows.join('')||'<tr><td colspan="5" class="empty">Customers appear here when you save a bill with customer details.</td></tr>';
+}
+function openBill(saleId){
+  const bill=bills.find(item=>item.cloudSaleId===saleId);
+  if(!bill){toast('Bill could not be found');return}
+  lastBill=bill;
+  showInvoice(bill);
+}
+function renderHistory(){
+  const query=(document.getElementById('billSearch')?.value||'').trim().toLowerCase();
+  const rows=bills.filter(bill=>`${bill.id} ${bill.customer} ${bill.phone||''}`.toLowerCase().includes(query));
+  document.getElementById('historyTable').innerHTML=rows.map(bill=>
+    `<tr><td><b>${esc(bill.id)}</b></td><td>${esc(bill.customer)}<small>${esc(bill.phone||'')}</small></td><td>${new Date(bill.date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</td><td>${money(bill.total)}</td><td>${money(bill.paid)}</td><td><span class="status ${bill.balance?'udhar':''}">${bill.balance?'Partial / Udhar':'Paid'}</span></td><td><button class="btn ghost" onclick="openBill('${bill.cloudSaleId}')">View</button></td></tr>`
+  ).join('')||'<tr><td colspan="7" class="empty">No bills found.</td></tr>';
+}
+function viewCustomerStatement(customerId){
+  const customer=customers.find(item=>item.id===customerId);
+  if(!customer){toast('Customer not found');return}
+  const customerBills=bills.filter(bill=>bill.customerId===customer.id);
+  const events=[];
+  customerBills.forEach(bill=>{
+    events.push({date:new Date(bill.date),bill,kind:'Bill',amount:Number(bill.total||0),order:0});
+    bill.payments.forEach(payment=>events.push({
+      date:new Date(payment.date||bill.date),bill,kind:'Payment · '+payment.method,
+      amount:-Number(payment.amount||0),order:1
+    }));
+  });
+  events.sort((a,b)=>a.date-b.date||a.order-b.order);
+  let running=0;
+  const rows=events.map(event=>{
+    running=Math.round((running+event.amount)*100)/100;
+    const itemText=event.kind==='Bill'?event.bill.items.map(item=>`${item.name} × ${item.qty}`).join(', '):'';
+    return `<tr><td>${event.date.toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</td><td>${esc(event.bill.id)}<small>${esc(itemText)}</small></td><td>${esc(event.kind)}</td><td>${event.amount<0?money(-event.amount):'—'}</td><td>${event.amount>0?money(event.amount):'—'}</td><td>${money(Math.max(0,running))}</td></tr>`;
+  }).join('');
+  document.getElementById('invoiceModal').querySelector('.panelhead h2').textContent=esc(customer.name)+' · Udhar statement';
+  document.getElementById('invoiceContent').innerHTML=`<p>${esc(customer.phone||'')}</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Bill / items</th><th>Entry</th><th>Paid</th><th>Bill amount</th><th>Running balance</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">No bill history.</td></tr>'}</tbody></table></div><p><b>Outstanding balance: ${money(bills.filter(bill=>bill.customerId===customer.id).reduce((sum,bill)=>sum+Number(bill.balance||0),0))}</b></p>`;
+  document.getElementById('invoiceModal').querySelector('.modalactions').innerHTML='<button class="btn secondary" onclick="printInvoice()">Print / PDF</button><button class="btn ghost" onclick="closeInvoice()">Close</button>';
+  document.getElementById('invoiceModal').classList.add('show');
+}
+function dateKeyInIST(value){
+  const parts=new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(new Date(value));
+  const field=type=>parts.find(part=>part.type===type)?.value||'00';
+  return `${field('year')}-${field('month')}-${field('day')}`;
+}
+function renderDashboard(){
+  const now=new Date();
+  const todayKey=dateKeyInIST(now);
+  const todayBillsList=bills.filter(bill=>dateKeyInIST(bill.date)===todayKey);
+  const sum=items=>items.reduce((total,bill)=>total+Number(bill.total||0),0);
+  const paid=items=>items.reduce((total,bill)=>total+Number(bill.paid||0),0);
+  document.getElementById('todaySales').textContent=money(sum(todayBillsList));
+  document.getElementById('todayBills').textContent=todayBillsList.length;
+  document.getElementById('collected').textContent=money(paid(todayBillsList));
+  document.getElementById('pending').textContent=money(todayBillsList.reduce((total,bill)=>total+Number(bill.balance||0),0));
+  const [year,month,day]=todayKey.split('-').map(Number);
+  const days=Array.from({length:7},(_,index)=>{
+    const date=new Date(Date.UTC(year,month-1,day+index-6,6));
+    return {date,key:dateKeyInIST(date)};
+  });
+  const values=days.map(({key})=>sum(bills.filter(bill=>dateKeyInIST(bill.date)===key)));
+  const max=Math.max(1,...values);
+  document.getElementById('salesBars').innerHTML=days.map(({date},index)=>
+    `<div class="barcol"><div class="bar" style="height:${Math.max(4,values[index]/max*100)}%" title="${money(values[index])}"></div><span>${date.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short'})}</span></div>`
+  ).join('');
+  document.getElementById('recentActivity').innerHTML=bills.slice(0,5).map(bill=>
+    `<div class="activityrow"><div class="acticon">${bill.balance?'◷':'✓'}</div><div class="desc"><b>${esc(bill.customer)}</b><small>${esc(bill.id)} · ${new Date(bill.date).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})}</small></div><strong>${money(bill.total)}</strong></div>`
+  ).join('')||'<div class="empty">No sales yet. Create your first bill.</div>';
+  document.getElementById('sideShop').textContent=settings.shop;
+  document.getElementById('shopLabel').textContent=settings.shop;
+}
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{
+  timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short',year:'numeric'
+});
+function initSettings(){document.getElementById('setShop').value=settings.shop;document.getElementById('setPhone').value=settings.phone;document.getElementById('setAddress').value=settings.address;document.getElementById('setUpi').value=settings.upi;document.getElementById('setFooter').value=settings.footer;document.getElementById('setGstNumber').value=settings.gstNumber||'';document.getElementById('setInvoicePrefix').value=settings.invoicePrefix||'FB';document.getElementById('setGstEnabled').checked=Boolean(settings.gstEnabled)}
+initSettings();renderDashboard();renderProducts();
 </script></body></html>

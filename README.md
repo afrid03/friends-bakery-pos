@@ -1,37 +1,69 @@
-
 # Friend's Bakery POS
 
-A responsive point-of-sale and billing starter for Friend's Bakery.
-
-## Current starter
-
-- Responsive sales dashboard and mobile navigation
-- Product catalogue and cart
-- Cash, UPI, card and credit payment recording, including split entries
-- Customer list and sales history
-- Printable invoices and CSV/JSON export
-- Shop details and invoice appearance settings
+A responsive, online-first point-of-sale app for Friend's Bakery. It uses Supabase
+Authentication and Postgres for cloud data, with owner, manager, and cashier
+roles. GST is calculated on top of listed prices and can be enabled for new
+bills from shop settings.
 
 ## Run locally
 
-Open `index.html` in a modern browser, or run a local server:
+Open `index.html` in a browser, or serve the repository root:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit http://localhost:8000.
+Visit <http://localhost:8000>. Sign-in requires an existing Supabase Auth
+account and a bakery membership for staff accounts.
 
-## Important current limitations
+## Supabase setup
 
-This initial website package is still a browser-only prototype. It stores records in the current browser's local storage. It is **not yet connected to Supabase**, and it does not yet provide cloud sync, owner login in the website, or verified UPI payments.
+The browser app uses the project's public Supabase URL and publishable key.
+Never put a Supabase secret or service-role key in this repository or browser
+code. Keep Row Level Security enabled.
 
-The Supabase project and database tables were configured separately in the Supabase dashboard. The next development step is to add Supabase authentication and replace local-only storage with secure database operations protected by Row Level Security.
+The migrations are in `supabase/migrations/`. For a fresh deployment or a
+database restore, apply them in this order:
 
-The displayed UPI QR area is a demo placeholder. It does not collect or verify payments. Card payments are recorded manually; no card details are collected.
+1. Back up the database and review
+   `202612300001_pos_workflows.sql`. It adds POS fields, audit tables, and
+   transactional RPCs without changing historic bills.
+2. Apply migration 001, then deploy the updated website. The website requires
+   these RPCs and fields.
+3. After the updated website is live and verified, review and apply
+   `202612300002_enforce_pos_workflow_permissions.sql`. It removes direct
+   browser writes to bills, payments, and stock so those workflows must use
+   the authorized RPCs.
+
+Do not apply migration 002 before deploying a client that uses the new RPCs.
+Test the migrations and role permissions on a non-production project first.
+User accounts and Owner/Manager/Cashier memberships must be provisioned in
+Supabase; the website does not create staff accounts.
+
+## Vercel
+
+The app is a static website; it has no build step or server-side secrets.
+Import `afrid03/friends-bakery-pos` into Vercel, choose the **Other** framework
+preset, leave the build command empty, and use `.` as the output directory.
+The repository's root `index.html` is the entry point. Connect the Vercel
+project to the `main` branch to enable automatic deployments after pushes.
+
+## Operational notes
+
+- Bills, payments, inventory movements, and price overrides are recorded in
+  Supabase. Cashiers can bill, reprint bills, and collect Udhar; only the Owner
+  and Manager can manage products, stock, discounts, reports, and settings.
+- UPI QR codes are for customer-initiated payments only. Staff must verify
+  payment independently; the app does not process or verify payments.
+- Udhar reminders open a prefilled WhatsApp message for staff to review and
+  send manually. Automated messaging is not enabled.
+- Download regular backups from the settings page and retain secure database
+  backups as well.
 
 ## GitHub
 
 Repository: `afrid03/friends-bakery-pos`.
 
-Do not commit `.env` files, passwords, Supabase secret keys, or service-role keys. A browser app should use only the Supabase publishable key, with correctly configured RLS policies.
+Do not commit passwords, `.env` files, Supabase secret keys, or service-role
+keys. The publishable key used by a browser app is not a substitute for secure
+Row Level Security policies.
