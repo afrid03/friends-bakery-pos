@@ -28,9 +28,11 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 
 @media(max-width:680px){.app{padding-bottom:calc(54px + env(safe-area-inset-bottom))}.mobilebar{display:flex;justify-content:space-around}.mobilebar button{flex:1;min-width:0;min-height:44px;padding:3px 1px;font-size:8px;overflow-wrap:anywhere}}
 .product-image{display:block;width:100%;height:88px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#f2f6f3}
-.product-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
+.product-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}.brandmark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.customer-snapshot{border:1px solid #dfe8e1;background:#f7faf8;border-radius:11px;padding:12px;margin:12px 0;font-size:12px}.customer-snapshot[hidden]{display:none}.customer-snapshot p{margin:0 0 10px}.shoplogo-preview{min-height:44px;display:flex;align-items:center}.shoplogo-preview img{max-width:180px;max-height:90px;object-fit:contain;border-radius:8px}.shoplogo-preview span{color:#68776e;font-size:12px}.public-catalog{min-height:100vh;background:#f5f7f6;color:#1d2b23;padding:24px 16px 48px}.public-catalog-inner{max-width:1050px;margin:0 auto}.public-catalog-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.public-catalog-logo{width:64px;height:64px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e1e8e3}.public-catalog-title{margin:0;font:800 25px Manrope}.public-catalog-subtitle{margin:5px 0 0;color:#68776e;font-size:13px}.public-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.public-catalog-card{background:#fff;border:1px solid #e1e8e3;border-radius:15px;overflow:hidden}.public-catalog-card>img{display:block;width:100%;height:160px;object-fit:cover;background:#f1f5f2}.public-catalog-card-content{padding:14px}.public-catalog-card h2{font:700 16px Manrope;margin:0 0 4px}.public-catalog-category{font-size:11px;color:#68776e}.public-catalog-price{font-weight:800;color:#16845a;margin-top:12px}.public-catalog-variants{display:grid;gap:7px;margin-top:11px}.public-catalog-variant{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #edf1ee;padding-top:7px;font-size:12px}.public-catalog-status{padding:24px;text-align:center;color:#68776e}
 
 </style></head><body>
+<main id="publicCatalogPage" class="public-catalog" hidden><div class="public-catalog-inner"><header class="public-catalog-header"><div id="publicCatalogLogo"></div><div><h1 class="public-catalog-title" id="publicCatalogShop">Friend's Bakery</h1><p class="public-catalog-subtitle">Products, pack sizes and prices</p></div></header><div id="publicCatalogStatus" class="public-catalog-status" role="status">Loading products…</div><div id="publicCatalogGrid" class="public-catalog-grid"></div></div></main>
 <div id="loginScreen" style="position:fixed;inset:0;z-index:1000;background:#071d17;display:grid;place-items:center;padding:20px">
   <div class="panel" style="width:min(420px,100%);padding:30px">
     <h2 style="font-family:Manrope;margin:0 0 8px">Friend's Bakery</h2>
@@ -59,8 +61,10 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 <script>
    const SUPABASE_URL = 'https://thdfalxdcbydaoiukmrj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_OhbV9TpJzmCLjFfV6IRI9A_pFPd8gQv';
+   const publicCatalogMode = new URLSearchParams(location.search).get('catalog') === '1';
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,
+     publicCatalogMode?{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}:{});
 const PRODUCT_IMAGE_BUCKET = 'bakery-product-images';
 
 // Bakery account roles
@@ -159,29 +163,37 @@ document.getElementById('loginForm').addEventListener('submit', async (event) =>
   }
 });
 
-// Restore a valid login when the page is reopened.
-(async () => {
-  const { data, error } = await supabaseClient.auth.getSession();
-  if (error) {
-    clearCachedBakeryData();
-    document.getElementById('loginError').textContent = 'Could not restore sign-in: ' + error.message;
-    return;
-  }
-  if (!data.session) {
-    clearCachedBakeryData();
-    return;
-  }
-  try {
-    await loadUserRole(data.session.user);
-  } catch (err) {
-    await supabaseClient.auth.signOut();
-    clearCachedBakeryData();
-    document.getElementById('loginError').textContent = err.message || 'Could not load your bakery role.';
-  }
-})();
+if (publicCatalogMode) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.querySelector('.app').style.display = 'none';
+  document.querySelector('.mobilebar').style.display = 'none';
+  document.getElementById('publicCatalogPage').hidden = false;
+  loadPublicCatalog();
+} else {
+  // Restore a valid login when the page is reopened.
+  (async () => {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) {
+      clearCachedBakeryData();
+      document.getElementById('loginError').textContent = 'Could not restore sign-in: ' + error.message;
+      return;
+    }
+    if (!data.session) {
+      clearCachedBakeryData();
+      return;
+    }
+    try {
+      await loadUserRole(data.session.user);
+    } catch (err) {
+      await supabaseClient.auth.signOut();
+      clearCachedBakeryData();
+      document.getElementById('loginError').textContent = err.message || 'Could not load your bakery role.';
+    }
+  })();
+}
 
 const seed=[['Fresh Milk','Grocery','🥛',32,40],['Brown Bread','Grocery','🍞',45,24],['Basmati Rice 1kg','Grocery','🍚',110,30],['Apples 1kg','Fruits','🍎',160,18],['Bananas 1 dozen','Fruits','🍌',60,22],['Orange Juice','Beverages','🧃',85,16],['Cotton T-Shirt','Fashion','👕',499,12],['Denim Jeans','Fashion','👖',1199,8],['Wireless Earbuds','Electronics','🎧',1499,7],['Phone Charger','Electronics','🔌',399,15],['Notebook','Stationery','📓',55,60],['Ball Pen','Stationery','🖊️',15,100],['Face Wash','Personal care','🧴',149,20],['Shampoo','Personal care','🫧',199,14],['Coffee','Beverages','☕',120,25]];
-let products=JSON.parse(localStorage.getItem('sf_products')||'null')||[];let bills=JSON.parse(localStorage.getItem('sf_bills')||'[]');let customers=JSON.parse(localStorage.getItem('sf_customers')||'[]');let settings = {
+let products=publicCatalogMode?[]:(JSON.parse(localStorage.getItem('sf_products')||'null')||[]);let bills=publicCatalogMode?[]:JSON.parse(localStorage.getItem('sf_bills')||'[]');let customers=publicCatalogMode?[]:JSON.parse(localStorage.getItem('sf_customers')||'[]');let settings = {
   shop: "Friend's Bakery",
   phone: "",
   email: "",
@@ -192,7 +204,9 @@ let products=JSON.parse(localStorage.getItem('sf_products')||'null')||[];let bil
   gstEnabled: false,
   gstNumber: "",
   invoicePrefix: "FB",
-  ...JSON.parse(localStorage.getItem('sf_settings') || '{}')
+  logoPath: "",
+  logoUrl: "",
+  ...(publicCatalogMode?{}:JSON.parse(localStorage.getItem('sf_settings') || '{}'))
 };let cart=[],category='All',method='UPI',splits=[],lastBill=null,imageProductId=null;
 const productImageInput=document.createElement('input');
 productImageInput.type='file';
@@ -200,6 +214,12 @@ productImageInput.accept='image/jpeg,image/png,image/webp';
 productImageInput.hidden=true;
 document.body.append(productImageInput);
 productImageInput.addEventListener('change',uploadProductImage);
+const shopLogoInput=document.createElement('input');
+shopLogoInput.type='file';
+shopLogoInput.accept='image/jpeg,image/png,image/webp';
+shopLogoInput.hidden=true;
+document.body.append(shopLogoInput);
+shopLogoInput.addEventListener('change',uploadShopLogo);
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});const save=()=>{localStorage.setItem('sf_products',JSON.stringify(products));localStorage.setItem('sf_bills',JSON.stringify(bills));localStorage.setItem('sf_customers',JSON.stringify(customers));localStorage.setItem('sf_settings',JSON.stringify(settings))};
 
 // Products are stored in Supabase and scoped to this bakery owner.
@@ -234,7 +254,7 @@ async function loadProductsFromCloud(){
 async function loadSettingsFromCloud(){
   if(!currentOwnerId) return;
   const {data,error}=await supabaseClient.from('shop_settings')
-    .select('shop_name,address,phone,email,gst_number,invoice_prefix,gst_enabled,upi_id,invoice_footer,invoice_accent')
+    .select('shop_name,address,phone,email,gst_number,invoice_prefix,gst_enabled,upi_id,invoice_footer,invoice_accent,logo_path')
     .eq('owner_id',currentOwnerId).maybeSingle();
   if(error) throw error;
   if(data){
@@ -242,9 +262,36 @@ async function loadSettingsFromCloud(){
       phone:data.phone||'',email:data.email||'',gstNumber:data.gst_number||'',invoicePrefix:data.invoice_prefix||'FB',
       gstEnabled:Boolean(data.gst_enabled),upi:data.upi_id||'',
       footer:data.invoice_footer||'Thank you for shopping with us!',
-      accent:data.invoice_accent||'#16845a'};
+      accent:data.invoice_accent||'#16845a',logoPath:data.logo_path||'',
+      logoUrl:data.logo_path?supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(data.logo_path).data.publicUrl:''};
     save();
     initSettings();
+    renderShopBrand();
+  }
+}
+
+async function loadPublicCatalog(){
+  const status=document.getElementById('publicCatalogStatus');
+  const grid=document.getElementById('publicCatalogGrid');
+  try{
+    const {data,error}=await supabaseClient.rpc('get_public_bakery_catalog');
+    if(error)throw error;
+    const catalog=data||{};
+    document.getElementById('publicCatalogShop').textContent=catalog.shop_name||"Friend's Bakery";
+    const logo=catalog.logo_path?supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(catalog.logo_path).data.publicUrl:'';
+    document.getElementById('publicCatalogLogo').innerHTML=logo?`<img class="public-catalog-logo" src="${esc(logo)}" alt="${esc(catalog.shop_name||"Friend's Bakery")} logo">`:'';
+    const catalogProducts=Array.isArray(catalog.products)?catalog.products:[];
+    grid.innerHTML=catalogProducts.map(product=>{
+      const image=product.image_path?supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(product.image_path).data.publicUrl:'';
+      const variants=Array.isArray(product.variants)?product.variants:[];
+      return `<article class="public-catalog-card">${image?`<img src="${esc(image)}" alt="${esc(product.name)}">`:''}<div class="public-catalog-card-content"><h2>${esc(product.name)}</h2><div class="public-catalog-category">${esc(product.category||'Bakery')}</div><div class="public-catalog-price">${money(product.price)}${product.unit?` / ${esc(product.unit)}`:''}</div>${variants.length?`<div class="public-catalog-variants">${variants.map(variant=>`<div class="public-catalog-variant"><span>${esc(variant.name)}${variant.unit?` · ${esc(variant.unit)}`:''}</span><b>${money(variant.price)}</b></div>`).join('')}</div>`:''}</div></article>`;
+    }).join('');
+    status.textContent=catalogProducts.length?'':'No products are available right now.';
+    status.hidden=Boolean(catalogProducts.length);
+  }catch(error){
+    status.hidden=false;
+    status.textContent='The product catalogue could not be loaded. Please try again later.';
+    console.error('Public catalog load failed:',error);
   }
 }
 
@@ -259,7 +306,7 @@ async function loadSalesFromCloud(){
   if(!ids.length){
     const {data:customerRows,error:customerError}=await supabaseClient.from('customers').select('id,name,phone,address,loyalty_points').eq('owner_id',currentOwnerId);
     if(customerError) throw customerError;
-    bills=[];customers=customerRows||[];save();renderHistory();renderUdhar();renderCustomers();renderDashboard();return;
+    bills=[];customers=customerRows||[];save();renderHistory();renderUdhar();renderCustomers();renderDashboard();renderBillCustomerInfo();return;
   }
   const [itemsRes,paymentsRes,customersRes]=await Promise.all([
     supabaseClient.from('sale_items').select('id,sale_id,product_id,variant_id,item_name,quantity,unit_price,original_unit_price,gst_rate,line_total').in('sale_id',ids),
@@ -282,9 +329,9 @@ async function loadSalesFromCloud(){
     const pays=paymentsBySale[s.id]||[];
     const paid=Number(pays.reduce((sum,x)=>sum+x.amount,0).toFixed(2));
     const total=Number(s.total||0);
-    return {id:s.invoice_number||s.id,cloudSaleId:s.id,customerId:s.customer_id,customer:customer.name||'Walk-in customer',phone:customer.phone||'',date:s.created_at,items:itemsBySale[s.id]||[],subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),taxAmount:Number(s.tax_amount||0),gstEnabled:Boolean(s.gst_enabled),total,paid,balance:Number(Math.max(0,total-paid).toFixed(2)),payments:pays};
+    return {id:s.invoice_number||s.id,cloudSaleId:s.id,customerId:s.customer_id,customer:customer.name||'Walk-in customer',phone:customer.phone||'',address:customer.address||'',date:s.created_at,items:itemsBySale[s.id]||[],subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),taxAmount:Number(s.tax_amount||0),gstEnabled:Boolean(s.gst_enabled),total,paid,balance:Number(Math.max(0,total-paid).toFixed(2)),payments:pays};
   });
-  save();renderHistory();renderUdhar();renderCustomers();renderDashboard();
+  save();renderHistory();renderUdhar();renderCustomers();renderDashboard();renderBillCustomerInfo();
 }
 
 document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
@@ -406,7 +453,7 @@ function renderCart(){
 function openPayment(){if(!cart.length){toast('Add at least one product first');return}const value=totals();method='UPI';splits=[];document.getElementById('splitRows').innerHTML='';document.getElementById('payTotal').textContent=money(value.total);document.getElementById('receivedAmount').value=value.total.toFixed(2);document.getElementById('paymentNote').value='';document.querySelectorAll('.paychoice').forEach(x=>x.classList.toggle('active',x.dataset.method==='UPI'));document.getElementById('paymentModal').classList.add('show');updatePaymentPreview()}
 function closePayment(){document.getElementById('paymentModal').classList.remove('show')}
 function chooseMethod(selected){method=selected;if(selected==='Udhar')document.getElementById('receivedAmount').value='0';else if(Number(document.getElementById('receivedAmount').value||0)===0)document.getElementById('receivedAmount').value=totals().total.toFixed(2);document.querySelectorAll('.paychoice').forEach(x=>x.classList.toggle('active',x.dataset.method===selected));document.getElementById('qrArea').style.display=selected==='UPI'?'block':'none';if(selected==='UPI')showQR();updatePaymentPreview()}
-function updatePaymentPreview(){const total=totals().total,paid=Number(document.getElementById('receivedAmount').value||0)+splits.reduce((sum,item)=>sum+item.amount,0);document.getElementById('paidPreview').textContent=money(paid);document.getElementById('balancePreview').textContent=money(Math.max(0,total-paid));if(method==='UPI')showQR()}
+function updatePaymentPreview(){const total=totals().total,paid=Number(document.getElementById('receivedAmount').value||0)+splits.reduce((sum,item)=>sum+item.amount,0),balance=Math.max(0,total-paid);document.getElementById('paidPreview').textContent=money(paid);document.getElementById('balancePreview').textContent=money(balance);const hint=document.getElementById('creditRuleHint');const name=document.getElementById('billCustomer')?.value.trim()||'';const phone=document.getElementById('billPhone')?.value.trim()||'';const address=document.getElementById('billAddress')?.value.trim()||'';const valid=hasValidCreditDetails(name,phone,address);if(hint)hint.textContent=balance>.001?(valid?'Customer details are present. The remaining balance will be recorded as Udhar.':'Any unpaid balance requires a customer name, valid phone number and address. Go back to the bill to add details; walk-in Udhar is not allowed.'):'No outstanding Udhar. Only the amount actually received is recorded as paid.';const saveButton=document.querySelector('#paymentModal .modalactions .btn.lime');if(saveButton)saveButton.disabled=balance>.001&&!valid;if(method==='UPI')showQR()}
 function addSplit(){const entered=prompt('Amount for the additional payment (₹):','0');if(entered===null)return;const amount=Number(entered);if(!Number.isFinite(amount)||amount<=0){toast('Enter a valid payment amount');return}const rawMethod=prompt('Payment method: Cash, UPI, Card or Bank Transfer','Cash');if(!rawMethod)return;if(rawMethod.trim().toLowerCase()==='udhar'){toast('Udhar is the unpaid balance; do not add it as a payment.');return}if(!['cash','upi','card','bank transfer'].includes(rawMethod.trim().toLowerCase())){toast('Choose Cash, UPI, Card or Bank Transfer');return}const normalized=rawMethod.trim().toLowerCase(),label=normalized==='bank transfer'?'Bank Transfer':normalized.charAt(0).toUpperCase()+normalized.slice(1);splits.push({method:label,amount});document.getElementById('splitRows').innerHTML=splits.map(item=>`<div class="totalrow"><span>${esc(item.method)} split</span><b>${money(item.amount)}</b></div>`).join('');updatePaymentPreview()}
 function showQR(){
   const upi=settings.upi.trim(),amount=Number(document.getElementById('receivedAmount').value||0);
@@ -433,6 +480,11 @@ async function completeSale(){
     !confirm('This bill sells more than the available stock. Approve the sale and record the stock adjustment?'))return;
   const name=document.getElementById('billCustomer').value.trim()||'Walk-in customer';
   const phone=document.getElementById('billPhone').value.trim();
+  const address=document.getElementById('billAddress')?.value.trim()||'';
+  if(t.total-paid>.001&&!hasValidCreditDetails(name,phone,address)){
+    toast('Udhar requires the customer name, a valid phone number, and address. Go back and add the customer details.');
+    return;
+  }
   const payList=[{method,amount:entered,note:document.getElementById('paymentNote').value.trim()},...splits]
     .filter(x=>x.amount>0 && String(x.method).toLowerCase()!=='udhar');
   const items=cart.map(item=>({
@@ -444,8 +496,9 @@ async function completeSale(){
   saveButton.disabled=true;
   saveButton.textContent='Saving…';
   try{
-    const {data,error}=await supabaseClient.rpc('create_sale',{
+    const {data,error}=await supabaseClient.rpc('create_sale_with_customer_details',{
       p_owner_id:currentOwnerId,p_customer_name:name,p_customer_phone:phone||null,
+      p_customer_address:address||null,
       p_items:items,p_discount:t.disc,p_gst_enabled:Boolean(settings.gstEnabled),
       p_payments:payList
     });
@@ -454,15 +507,16 @@ async function completeSale(){
     if(!saved?.sale_id||!saved?.invoice_number)throw new Error('The sale was not confirmed by the server.');
     const now=new Date();
     const bill={id:saved.invoice_number,cloudSaleId:saved.sale_id,date:now.toISOString(),
-      customer:name,phone,items:cart.map(x=>({name:x.name,price:x.price,
+      customer:name,phone,address,items:cart.map(x=>({name:x.name,price:x.price,
         originalPrice:x.defaultPrice,qty:x.qty,productId:x.productId,variantId:x.variantId})),
       subtotal:t.sub,discount:t.disc,taxAmount:t.tax,gstEnabled:Boolean(settings.gstEnabled),
       total:t.total,paid:Number(paid.toFixed(2)),
       balance:Number(Math.max(0,t.total-paid).toFixed(2)),payments:payList};
     bills.unshift(bill);
-    if(name!=='Walk-in customer'&&!customers.some(c=>(phone&&c.phone===phone)||(!phone&&c.name===name))) customers.push({name,phone});
+    if(name!=='Walk-in customer'&&!customers.some(c=>(phone&&c.phone===phone)||(!phone&&c.name===name))) customers.push({name,phone,address});
     lastBill=bill;save();closePayment();cart=[];splits=[];
-    document.getElementById('billCustomer').value='';document.getElementById('billPhone').value='';document.getElementById('discount').value='0';
+    document.getElementById('billCustomer').value='';document.getElementById('billPhone').value='';document.getElementById('billAddress').value='';document.getElementById('discount').value='0';
+    renderBillCustomerInfo();
     document.getElementById('splitRows').innerHTML='';
     renderCart();
     showInvoice(bill);
@@ -482,7 +536,8 @@ async function completeSale(){
 }
 function showInvoice(b){document.getElementById('invoiceContent').innerHTML=invoiceHTML(b);document.getElementById('invoiceModal').classList.add('show')}
 function invoiceHTML(b){
-  return `<div class="billpaper" id="printable"><div style="display:flex;justify-content:space-between;gap:10px"><div><h2>${esc(settings.shop)}</h2><p class="muted">${esc(settings.address)}<br>${esc(settings.phone)}${settings.gstNumber?'<br>GSTIN: '+esc(settings.gstNumber):''}</p></div><div style="text-align:right"><b style="color:${settings.accent}">INVOICE</b><p>${esc(b.id)}<br>${new Date(b.date).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p></div></div><hr style="border:0;border-top:2px solid ${settings.accent}"><p><b>Bill to:</b> ${esc(b.customer)} ${b.phone?' · '+esc(b.phone):''}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:230px;margin-top:15px"><p>Subtotal: <b style="float:right">${money(b.subtotal)}</b></p><p>Discount: <b style="float:right">−${money(b.discount)}</b></p>${b.gstEnabled?`<p>GST (exclusive): <b style="float:right">${money(b.taxAmount)}</b></p>`:''}<h3 style="color:${settings.accent}">Total: <span style="float:right">${money(b.total)}</span></h3><p>Paid: <b style="float:right">${money(b.paid)}</b></p><p>Balance: <b style="float:right">${money(b.balance)}</b></p></div><hr><p style="text-align:center">${esc(settings.footer)}</p></div>`;
+  const logo=settings.logoUrl?`<img src="${esc(settings.logoUrl)}" alt="" style="width:64px;height:64px;object-fit:contain">`:'';
+  return `<div class="billpaper" id="printable"><div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px">${logo}<div><h2>${esc(settings.shop)}</h2><p class="muted">${esc(settings.address)}<br>${esc(settings.phone)}${settings.gstNumber?'<br>GSTIN: '+esc(settings.gstNumber):''}</p></div></div><div style="text-align:right"><b style="color:${settings.accent}">INVOICE</b><p>${esc(b.id)}<br>${new Date(b.date).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p></div></div><hr style="border:0;border-top:2px solid ${settings.accent}"><p><b>Bill to:</b> ${esc(b.customer)} ${b.phone?' · '+esc(b.phone):''}${b.address?'<br>'+esc(b.address):''}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:230px;margin-top:15px"><p>Subtotal: <b style="float:right">${money(b.subtotal)}</b></p><p>Discount: <b style="float:right">−${money(b.discount)}</b></p>${b.gstEnabled?`<p>GST (exclusive): <b style="float:right">${money(b.taxAmount)}</b></p>`:''}<h3 style="color:${settings.accent}">Total: <span style="float:right">${money(b.total)}</span></h3><p>Paid: <b style="float:right">${money(b.paid)}</b></p><p>Balance: <b style="float:right">${money(b.balance)}</b></p></div><hr><p style="text-align:center">${esc(settings.footer)}</p></div>`;
 }
 function closeInvoice(){document.getElementById('invoiceModal').classList.remove('show')}
 function printInvoice(){const printable=document.getElementById('printable')||document.getElementById('invoiceContent');if(!printable||!printable.innerHTML.trim()){toast('Open a bill or statement before printing');return}const html=printable.outerHTML,win=window.open('','_blank');if(!win){toast('Allow pop-ups to print this bill');return}win.document.write(`<html><head><title>Friend's Bakery POS</title><style>body{font:14px Arial;padding:25px;color:#17241c}.billpaper,.tablewrap{max-width:900px;margin:auto}.billpaper table,.tablewrap table{width:100%;border-collapse:collapse}.billpaper td,.billpaper th,.tablewrap td,.tablewrap th{padding:10px;border-bottom:1px solid #ddd;text-align:left}th{background:#f1f6f2}p{line-height:1.6}small{display:block;color:#58665d}</style></head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);win.document.close()}
@@ -575,9 +630,9 @@ function clearCachedBakeryData(){
   products=[];bills=[];customers=[];
   settings={shop:"Friend's Bakery",phone:'',email:'',address:'',upi:'',
     footer:'Thank you for shopping with us!',accent:'#137b50',
-    gstEnabled:false,gstNumber:'',invoicePrefix:'FB'};
+    gstEnabled:false,gstNumber:'',invoicePrefix:'FB',logoPath:'',logoUrl:''};
   ['sf_products','sf_bills','sf_customers','sf_settings'].forEach(key=>localStorage.removeItem(key));
-  renderProductTable();renderProducts();renderHistory();renderUdhar();renderCustomers();renderDashboard();initSettings();
+  renderProductTable();renderProducts();renderHistory();renderUdhar();renderCustomers();renderDashboard();initSettings();renderShopBrand();
 }
 window.canManageProducts = false; window.canManageCustomers = false;
 function initSettings(){
@@ -719,7 +774,7 @@ async function editProduct(id){
 }
 async function addVariantPrompt(productId){
   if(!window.canManageProducts){toast('Your account cannot manage variants');return}
-  const name=prompt('Variant name (for example: Pack of 6):');
+  const name=prompt('Variant name (for example: 500 g, Pack of 6, Large, or Red):');
   if(name===null)return;
   if(!name.trim()){toast('Enter a variant name');return}
   const price=Number(prompt('Variant price before GST (₹):','0'));
@@ -891,8 +946,7 @@ function renderUdhar(){
   });
   document.getElementById('udharTable').innerHTML=outstanding.map(bill=>{
     const methods=bill.payments.map(payment=>`${esc(payment.method)} ${money(payment.amount)}`).join(', ');
-    const rawPhone=(bill.phone||'').replace(/\D/g,'');
-    const phone=rawPhone.length===10?'91'+rawPhone:rawPhone;
+    const phone=whatsappNumber(bill.phone);
     const reminder=`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${bill.customer}, this is a payment reminder from ${settings.shop}. Your outstanding balance is ${money(bill.balance)} for bill ${bill.id}. Thank you.`)}`;
     return `<tr><td><b>${esc(bill.id)}</b><small>${new Date(bill.date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</small></td><td>${esc(bill.customer)}<small>${esc(bill.phone||'')}</small><small>${methods||'No payments yet'}</small></td><td>${money(bill.total)}</td><td>${money(bill.paid)}</td><td><b>${money(bill.balance)}</b></td><td><button class="btn lime" onclick="collectUdhar('${bill.cloudSaleId}')">Collect payment</button>${phone?` <a class="btn ghost" href="${reminder}" target="_blank" rel="noopener noreferrer">WhatsApp reminder</a>`:''}</td></tr>`;
   }).join('')||'<tr><td colspan="6" class="empty">No outstanding Udhar balances match this search.</td></tr>';
@@ -902,9 +956,18 @@ function renderCustomers(){
     const purchases=bills.filter(bill=>customer.id?bill.customerId===customer.id:(customer.phone?bill.phone===customer.phone:bill.customer===customer.name));
     const spent=purchases.reduce((sum,bill)=>sum+Number(bill.total||0),0);
     const due=purchases.reduce((sum,bill)=>sum+Number(bill.balance||0),0);
-    return `<tr><td><b>${esc(customer.name)}</b></td><td>${esc(customer.phone||'—')}</td><td>${money(spent)}</td><td>${money(due)}</td><td><b>${Number(customer.loyalty_points||0).toLocaleString('en-IN')}</b></td><td><button class="btn ghost" onclick="viewCustomerStatement('${esc(customer.id)}')">Statement</button></td></tr>`;
+    return `<tr><td><b>${esc(customer.name)}</b></td><td>${esc(customer.phone||'—')}</td><td>${money(spent)}</td><td>${money(due)}</td><td><b>${Number(customer.loyalty_points||0).toLocaleString('en-IN')}</b></td><td><button class="btn ghost" onclick="viewCustomerStatement('${esc(customer.id)}')">Statement</button>${customer.phone?` <button class="btn secondary" onclick="draftLoyaltyReminder('${esc(customer.id)}')">WhatsApp points</button>`:''}</td></tr>`;
   });
   document.getElementById('customerTable').innerHTML=rows.join('')||'<tr><td colspan="6" class="empty">Customers appear here when you save a bill with customer details.</td></tr>';
+}
+function draftLoyaltyReminder(customerId){
+  const customer=customers.find(item=>item.id===customerId);
+  if(!customer){toast('Customer not found');return}
+  const number=whatsappNumber(customer.phone);
+  if(!number){toast('This customer does not have a valid WhatsApp phone number');return}
+  const points=Number(customer.loyalty_points||0);
+  const message=`Hello ${customer.name}, thank you for shopping at ${settings.shop}! You currently have ${points} loyalty point${points===1?'':'s'}. You earn 1 point for every ₹100 paid. We look forward to seeing you again!`;
+  openExternalLink(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
 }
 function openBill(saleId){
   const bill=bills.find(item=>item.cloudSaleId===saleId);
@@ -975,10 +1038,203 @@ function renderDashboard(){
   ).join('')||'<div class="empty">No sales yet. Create your first bill.</div>';
   document.getElementById('sideShop').textContent=settings.shop;
   document.getElementById('shopLabel').textContent=settings.shop;
+  renderShopBrand();
 }
 document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{
   timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short',year:'numeric'
 });
-function initSettings(){document.getElementById('setShop').value=settings.shop;document.getElementById('setPhone').value=settings.phone;document.getElementById('setAddress').value=settings.address;document.getElementById('setUpi').value=settings.upi;document.getElementById('setFooter').value=settings.footer;document.getElementById('setGstNumber').value=settings.gstNumber||'';document.getElementById('setInvoicePrefix').value=settings.invoicePrefix||'FB';document.getElementById('setGstEnabled').checked=Boolean(settings.gstEnabled)}
-initSettings();renderDashboard();renderProducts();
+function initSettings(){document.getElementById('setShop').value=settings.shop;document.getElementById('setPhone').value=settings.phone;document.getElementById('setAddress').value=settings.address;document.getElementById('setUpi').value=settings.upi;document.getElementById('setFooter').value=settings.footer;document.getElementById('setGstNumber').value=settings.gstNumber||'';document.getElementById('setInvoicePrefix').value=settings.invoicePrefix||'FB';document.getElementById('setGstEnabled').checked=Boolean(settings.gstEnabled);const preview=document.getElementById('shopLogoPreview');if(preview)preview.innerHTML=settings.logoUrl?`<img src="${esc(settings.logoUrl)}" alt="Current shop logo">`:'<span>No logo uploaded</span>';const remove=document.getElementById('removeShopLogo');if(remove)remove.hidden=!settings.logoPath}
+
+function renderShopBrand(){
+  const mark=document.querySelector('.brandmark');
+  if(mark){
+    mark.innerHTML=settings.logoUrl?`<img src="${esc(settings.logoUrl)}" alt="${esc(settings.shop)} logo">`:'F';
+    mark.title=settings.shop+' logo';
+  }
+  const brandName=document.querySelector('.brandtext b');
+  if(brandName)brandName.textContent=settings.shop;
+}
+function isValidCustomerPhone(phone){
+  const digits=String(phone||'').replace(/\D/g,'');
+  return digits.length>=7&&digits.length<=15&&/^[0-9+()\-\s.]+$/.test(String(phone||'').trim());
+}
+function whatsappNumber(phone){
+  let digits=String(phone||'').replace(/\D/g,'');
+  if(digits.length===10)digits='91'+digits;
+  else if(digits.length===11&&digits.startsWith('0'))digits='91'+digits.slice(1);
+  return digits.length>=11&&digits.length<=15?digits:'';
+}
+function openExternalLink(url){
+  const link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  link.click();
+}
+function hasValidCreditDetails(name,phone,address){
+  return Boolean(name&&name.trim()&&name.trim().toLowerCase()!=='walk-in customer'
+    &&isValidCustomerPhone(phone)&&address&&address.trim());
+}
+function findCustomerByPhone(phone){
+  const digits=String(phone||'').replace(/\D/g,'');
+  if(!digits)return null;
+  return customers.find(customer=>{
+    const saved=String(customer.phone||'').replace(/\D/g,'');
+    return saved===digits||(saved.length>=10&&digits.length>=10&&saved.slice(-10)===digits.slice(-10));
+  })||null;
+}
+function renderBillCustomerInfo(){
+  const phoneInput=document.getElementById('billPhone');
+  const panel=document.getElementById('billCustomerSnapshot');
+  if(!phoneInput||!panel)return;
+  const phone=phoneInput.value.trim();
+  const status=document.getElementById('billCustomerStatus');
+  const catalogActions=document.getElementById('billCatalogActions');
+  if(!phone){panel.hidden=true;return}
+  panel.hidden=false;
+  const phoneKey=phone.replace(/\D/g,'');
+  if(panel.dataset.lookupPhone&&panel.dataset.lookupPhone!==phoneKey){
+    ['billCustomer','billAddress'].forEach(id=>{
+      const input=document.getElementById(id);
+      if(input.dataset.autoFilled==='true'){input.value='';delete input.dataset.autoFilled}
+    });
+  }
+  panel.dataset.lookupPhone=phoneKey;
+  if(!isValidCustomerPhone(phone)){
+    status.textContent='Enter a valid phone number to look up this customer.';
+    catalogActions.hidden=true;
+    return;
+  }
+  const customer=findCustomerByPhone(phone);
+  if(customer){
+    const nameInput=document.getElementById('billCustomer');
+    const addressInput=document.getElementById('billAddress');
+    phoneInput.value=customer.phone||phone;
+    nameInput.value=customer.name||'';
+    addressInput.value=customer.address||'';
+    nameInput.dataset.autoFilled='true';
+    addressInput.dataset.autoFilled='true';
+  }
+  const relatedBills=bills.filter(bill=>customer
+    ?bill.customerId===customer.id
+    :String(bill.phone||'').replace(/\D/g,'').slice(-10)===phone.replace(/\D/g,'').slice(-10));
+  const due=relatedBills.reduce((sum,bill)=>sum+Number(bill.balance||0),0);
+  const points=Number(customer?.loyalty_points||0);
+  status.textContent=customer
+    ?`${customer.name} · Current Udhar: ${money(due)} · Loyalty points: ${points}`
+    :`New customer · Current Udhar: ${money(due)} · Loyalty points: 0`;
+  catalogActions.hidden=false;
+}
+function initializeBillingTools(){
+  const phone=document.getElementById('billPhone');
+  if(phone&&!document.getElementById('billAddress')){
+    document.getElementById('billCustomer').closest('.field').querySelector('label').textContent='Customer name (required for Udhar)';
+    phone.closest('.field').querySelector('label').textContent='Phone number (required for Udhar)';
+    phone.closest('.field').insertAdjacentHTML('afterend',`<div class="field"><label for="billAddress">Customer address <span class="muted">(required for Udhar)</span></label><input id="billAddress" autocomplete="street-address" placeholder="Customer address"></div><div class="customer-snapshot" id="billCustomerSnapshot" hidden><p id="billCustomerStatus"></p><div class="actions" id="billCatalogActions" hidden><button class="btn secondary" type="button" onclick="openCatalogShare()">Catalog link / QR</button><button class="btn ghost" type="button" onclick="draftCatalogWhatsApp()">WhatsApp catalog</button></div></div>`);
+    phone.addEventListener('input',renderBillCustomerInfo);
+    document.getElementById('billCustomer').addEventListener('input',event=>{delete event.currentTarget.dataset.autoFilled;updatePaymentPreview()});
+    document.getElementById('billAddress').addEventListener('input',event=>{delete event.currentTarget.dataset.autoFilled;updatePaymentPreview()});
+  }
+  const upiField=document.getElementById('setUpi')?.closest('.field');
+  if(upiField&&!document.getElementById('shopLogoPreview')){
+    upiField.insertAdjacentHTML('afterend',`<div class="field"><label>Shop logo</label><div class="shoplogo-preview" id="shopLogoPreview"></div><div class="actions"><button class="btn secondary" type="button" onclick="selectShopLogo()">Upload logo</button><button class="btn ghost" id="removeShopLogo" type="button" onclick="removeShopLogo()">Remove</button></div><small class="muted">JPG, PNG or WebP up to 5 MB. Shown in the POS, invoices and public catalogue.</small></div>`);
+  }
+  const choices=document.querySelector('#paymentModal .paychoices');
+  if(choices&&!document.getElementById('creditRuleHint')){
+    choices.insertAdjacentHTML('beforebegin','<div id="creditRuleHint" class="customer-snapshot" role="status">Any unpaid balance requires the customer name, phone number and address. Walk-in Udhar is not allowed.</div>');
+  }
+  const brandmark=document.querySelector('.brandmark');
+  if(brandmark)brandmark.id='appBrandmark';
+  const actionsHeader=document.querySelector('#customers thead th:last-child');
+  if(actionsHeader)actionsHeader.textContent='Actions';
+  renderBillCustomerInfo();
+}
+function selectShopLogo(){
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can manage the shop logo');return}
+  shopLogoInput.value='';
+  shopLogoInput.click();
+}
+async function uploadShopLogo(event){
+  const file=event.currentTarget.files?.[0];
+  if(!file)return;
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can manage the shop logo');return}
+  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  const extension=extensions[file.type];
+  if(!extension){toast('Choose a JPG, PNG, or WebP image');return}
+  if(file.size>5*1024*1024){toast('Shop logos must be 5 MB or smaller');return}
+  const path=`${currentOwnerId}/shop/${crypto.randomUUID()}.${extension}`;
+  const storage=supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET);
+  try{
+    const {error:uploadError}=await storage.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const {error:saveError}=await supabaseClient.rpc('save_shop_logo',{p_owner_id:currentOwnerId,p_logo_path:path});
+    if(saveError){
+      const {error:cleanupError}=await storage.remove([path]);
+      throw new Error(cleanupError?`${saveError.message}; uploaded logo cleanup failed: ${cleanupError.message}`:saveError.message);
+    }
+    const previousPath=settings.logoPath;
+    settings.logoPath=path;
+    settings.logoUrl=storage.getPublicUrl(path).data.publicUrl;
+    save();initSettings();renderShopBrand();
+    if(previousPath){
+      const {error:removeError}=await storage.remove([previousPath]);
+      if(removeError){toast('Logo updated, but the previous file could not be removed: '+removeError.message);return}
+    }
+    toast('Shop logo saved to cloud');
+  }catch(error){
+    toast('Could not upload shop logo: '+(error.message||error));
+  }finally{
+    shopLogoInput.value='';
+  }
+}
+async function removeShopLogo(){
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can manage the shop logo');return}
+  if(!settings.logoPath||!confirm('Remove the shop logo?'))return;
+  const previousPath=settings.logoPath;
+  const {error}=await supabaseClient.rpc('save_shop_logo',{p_owner_id:currentOwnerId,p_logo_path:null});
+  if(error){toast('Could not remove shop logo: '+error.message);return}
+  settings.logoPath='';settings.logoUrl='';
+  save();initSettings();renderShopBrand();
+  const {error:removeError}=await supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).remove([previousPath]);
+  if(removeError){toast('Logo removed from the shop, but the stored file could not be deleted: '+removeError.message);return}
+  toast('Shop logo removed');
+}
+function publicCatalogUrl(){return `${location.origin}${location.pathname}?catalog=1`}
+function ensureCatalogShareModal(){
+  let modal=document.getElementById('catalogShareModal');
+  if(modal)return modal;
+  modal=document.createElement('div');
+  modal.className='modalback';
+  modal.id='catalogShareModal';
+  modal.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="catalogShareTitle"><div class="panelhead"><h2 id="catalogShareTitle">Public product catalogue</h2><button class="btn ghost" type="button" onclick="closeCatalogShare()">✕</button></div><p>Anyone with this link can view active products, variants and prices. No login is needed.</p><div class="field"><label for="publicCatalogLink">Catalogue link</label><input id="publicCatalogLink" readonly></div><div class="qrbox" id="catalogQr" aria-label="Catalogue QR code"></div><div class="modalactions"><button class="btn secondary" type="button" onclick="copyCatalogLink()">Copy link</button><button class="btn lime" type="button" onclick="closeCatalogShare()">Done</button></div></div>`;
+  document.body.append(modal);
+  return modal;
+}
+function openCatalogShare(){
+  const modal=ensureCatalogShareModal();
+  const url=publicCatalogUrl();
+  document.getElementById('publicCatalogLink').value=url;
+  const qr=document.getElementById('catalogQr');
+  qr.replaceChildren();
+  if(typeof QRCode!=='undefined')new QRCode(qr,{text:url,width:150,height:150,correctLevel:QRCode.CorrectLevel.M});
+  else qr.textContent='QR generator unavailable. Copy the catalogue link instead.';
+  modal.classList.add('show');
+}
+function closeCatalogShare(){document.getElementById('catalogShareModal')?.classList.remove('show')}
+async function copyCatalogLink(){
+  const link=document.getElementById('publicCatalogLink');
+  try{
+    await navigator.clipboard.writeText(link.value);
+    toast('Catalogue link copied');
+  }catch(error){
+    link.focus();link.select();
+    toast('Clipboard access failed. The link is selected so you can copy it.');
+  }
+}
+function draftCatalogWhatsApp(){
+  const number=whatsappNumber(document.getElementById('billPhone')?.value);
+  if(!number){toast('Enter a valid customer phone number first');return}
+  const message=`Hello! View the products, available variants and prices from ${settings.shop} here: ${publicCatalogUrl()}`;
+  openExternalLink(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
+}
+
+initializeBillingTools();initSettings();renderDashboard();renderProducts();
 </script></body></html>

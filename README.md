@@ -41,14 +41,26 @@ database restore, apply them in this order:
 5. Apply `202612300004_product_images.sql` before deploying the product image
    controls. It adds the product image path and a public Supabase Storage
    bucket; only bakery owners and managers can upload or remove images.
+6. Apply `202612300005_customer_catalog_and_credit_rules.sql` before deploying
+   the customer details, logo, and public catalogue UI. It adds a protected
+   sale RPC that requires a named customer, valid phone number, and address
+   whenever a bill has an unpaid balance. The public catalogue RPC returns only
+   shop branding and active product/variant names and prices.
+7. Deploy and verify the updated website, then apply
+   `202612300006_revoke_legacy_sale_rpc.sql`. This removes the old sale RPC so
+   authenticated clients cannot bypass the Udhar customer-details checks.
 
-Do not apply migration 002 before deploying a client that uses the new RPCs.
+Do not apply migrations 002 or 006 before deploying a client that uses the
+replacement RPCs. The no-login catalogue deliberately excludes customer
+records, Udhar balances, loyalty points, and stock. WhatsApp actions only open
+message drafts for staff review; no messages are sent automatically.
 Test the migrations and role permissions on a non-production project first.
 User accounts and Owner/Manager/Cashier memberships must be provisioned in
 Supabase; the website does not create staff accounts.
 
 Product images can be JPG, PNG, or WebP up to 5 MB. They are public product
-assets, so anyone with an image URL can view them.
+assets, so anyone with an image URL can view them. The shop logo uses the same
+public asset bucket and format/size limits.
 
 ## Vercel
 
