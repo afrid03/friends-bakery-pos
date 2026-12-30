@@ -38,11 +38,17 @@ database restore, apply them in this order:
    every ₹100 actually collected. Udhar earns points as payments arrive;
    spend below ₹100 carries forward between purchases. Historical payments
    are not backfilled.
+5. Apply `202612300004_product_images.sql` before deploying the product image
+   controls. It adds the product image path and a public Supabase Storage
+   bucket; only bakery owners and managers can upload or remove images.
 
 Do not apply migration 002 before deploying a client that uses the new RPCs.
 Test the migrations and role permissions on a non-production project first.
 User accounts and Owner/Manager/Cashier memberships must be provisioned in
 Supabase; the website does not create staff accounts.
+
+Product images can be JPG, PNG, or WebP up to 5 MB. They are public product
+assets, so anyone with an image URL can view them.
 
 ## Vercel
 

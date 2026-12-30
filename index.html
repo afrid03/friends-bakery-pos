@@ -27,6 +27,8 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 #loginScreen{background:#f5f7f6!important}#loginScreen>.panel{background:#fff!important;border:1px solid #e1e8e3!important;box-shadow:0 12px 36px rgba(24,52,36,.1)!important}#loginScreen h2{color:#1d2b23!important}#loginScreen .muted{color:#68776e!important}
 
 @media(max-width:680px){.app{padding-bottom:calc(54px + env(safe-area-inset-bottom))}.mobilebar{display:flex;justify-content:space-around}.mobilebar button{flex:1;min-width:0;min-height:44px;padding:3px 1px;font-size:8px;overflow-wrap:anywhere}}
+.product-image{display:block;width:100%;height:88px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#f2f6f3}
+.product-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
 
 </style></head><body>
 <div id="loginScreen" style="position:fixed;inset:0;z-index:1000;background:#071d17;display:grid;place-items:center;padding:20px">
@@ -59,6 +61,7 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 const SUPABASE_KEY = 'sb_publishable_OhbV9TpJzmCLjFfV6IRI9A_pFPd8gQv';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const PRODUCT_IMAGE_BUCKET = 'bakery-product-images';
 
 // Bakery account roles
 const OWNER_USER_ID = 'fd581563-a9fc-4a11-aca8-5514c815dcde';
@@ -190,14 +193,20 @@ let products=JSON.parse(localStorage.getItem('sf_products')||'null')||[];let bil
   gstNumber: "",
   invoicePrefix: "FB",
   ...JSON.parse(localStorage.getItem('sf_settings') || '{}')
-};let cart=[],category='All',method='UPI',splits=[],lastBill=null;
+};let cart=[],category='All',method='UPI',splits=[],lastBill=null,imageProductId=null;
+const productImageInput=document.createElement('input');
+productImageInput.type='file';
+productImageInput.accept='image/jpeg,image/png,image/webp';
+productImageInput.hidden=true;
+document.body.append(productImageInput);
+productImageInput.addEventListener('change',uploadProductImage);
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});const save=()=>{localStorage.setItem('sf_products',JSON.stringify(products));localStorage.setItem('sf_bills',JSON.stringify(bills));localStorage.setItem('sf_customers',JSON.stringify(customers));localStorage.setItem('sf_settings',JSON.stringify(settings))};
 
 // Products are stored in Supabase and scoped to this bakery owner.
 async function loadProductsFromCloud(){
   if(!currentOwnerId) return;
   const [productsResult,variantsResult]=await Promise.all([
-    supabaseClient.from('products').select('id,name,category,sku,price,cost_price,stock_quantity,unit,gst_rate,is_active,low_stock_threshold').eq('owner_id',currentOwnerId).eq('is_active',true).order('name'),
+    supabaseClient.from('products').select('id,name,category,sku,price,cost_price,stock_quantity,unit,gst_rate,is_active,low_stock_threshold,image_path').eq('owner_id',currentOwnerId).eq('is_active',true).order('name'),
     supabaseClient.from('product_variants').select('id,product_id,variant_name,sku,price,cost_price,stock_quantity,unit,gst_rate,is_active,base_unit_multiplier').eq('owner_id',currentOwnerId).eq('is_active',true).order('variant_name')
   ]);
   if(productsResult.error) throw productsResult.error;
@@ -214,6 +223,8 @@ async function loadProductsFromCloud(){
     price:Number(p.price||0),stock:Number(p.stock_quantity||0),sku:p.sku||'',
     unit:p.unit||'piece',costPrice:Number(p.cost_price||0),
     gstRate:Number(p.gst_rate||0),lowStockThreshold:Number(p.low_stock_threshold||0),
+    imagePath:p.image_path||null,
+    imageUrl:p.image_path?supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(p.image_path).data.publicUrl:'',
     variants:variantsByProduct[p.id]||[]
   }));
   localStorage.setItem('sf_products',JSON.stringify(products));
@@ -318,14 +329,14 @@ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',(
 function catalogEntries(){
   return products.flatMap(p=>{
     const base={cartKey:'product:'+p.id,productId:p.id,variantId:null,name:p.name,
-      category:p.category,price:p.price,defaultPrice:p.price,stock:p.stock,
+      category:p.category,price:p.price,defaultPrice:p.price,stock:p.stock,imageUrl:p.imageUrl,
       productStock:p.stock,variantStock:p.stock,
       gstRate:p.gstRate||0,multiplier:1,unit:p.unit};
     return [base,...(p.variants||[]).map(v=>({
       cartKey:'variant:'+v.id,productId:p.id,variantId:v.id,
       name:p.name+' — '+v.name,category:p.category,price:v.price,
       defaultPrice:v.price,stock:v.stock,productStock:p.stock,variantStock:v.stock,gstRate:v.gstRate||0,
-      multiplier:v.multiplier||1,unit:v.unit
+      multiplier:v.multiplier||1,unit:v.unit,imageUrl:p.imageUrl
     }))];
   });
 }
@@ -334,7 +345,7 @@ function renderProducts(){
   const cats=['All',...new Set(products.map(p=>p.category))];
   document.getElementById('categories').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" onclick="category='${c.replaceAll("'","\\'")}';renderProducts()">${esc(c)}</button>`).join('');
   const list=catalogEntries().filter(p=>(category==='All'||p.category===category)&&(`${p.name} ${p.category} ${p.unit}`).toLowerCase().includes(q));
-  document.getElementById('productGrid').innerHTML=list.map(p=>`<button class="product" onclick="addToCart('${p.cartKey}')"><span class="emoji">🍞</span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.stock} in stock</small><strong>${money(p.price)}</strong></button>`).join('')||'<div class="empty">No matching products.</div>';
+  document.getElementById('productGrid').innerHTML=list.map(p=>`<button class="product" onclick="addToCart('${p.cartKey}')">${p.imageUrl?`<img class="product-image" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`:'<span class="emoji">🍞</span>'}<b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.stock} in stock</small><strong>${money(p.price)}</strong></button>`).join('')||'<div class="empty">No matching products.</div>';
 }
 function addToCart(key){
   const entry=catalogEntries().find(x=>x.cartKey===key);
@@ -582,11 +593,84 @@ function initSettings(){
 function renderProductTable(){
   const rows=products.map(product=>{
     const stockClass=product.stock<=product.lowStockThreshold?'status udhar':'status';
-    const baseRow=`<tr><td><b>🍞 ${esc(product.name)}</b><small>${esc(product.unit)}</small></td><td>${esc(product.category)}</td><td>${money(product.price)}<small>GST ${product.gstRate||0}%</small></td><td><span class="${stockClass}">${product.stock}</span><small>Alert at ${product.lowStockThreshold||0}</small></td><td>${window.canManageProducts?`<button class="btn ghost" onclick="editProduct('${product.id}')">Edit</button> <button class="btn secondary" onclick="adjustProductStock('${product.id}',null,${product.stock})">Stock</button> <button class="btn secondary" onclick="addVariantPrompt('${product.id}')">＋ Variant</button> <button class="btn danger" onclick="deleteProduct('${product.id}')">Archive</button>`:'<span class="muted">View only</span>'}</td></tr>`;
+    const productImage=product.imageUrl?`<img class="product-thumb" src="${esc(product.imageUrl)}" alt="">`:'🍞';
+    const imageActions=window.canManageProducts?`<button class="btn secondary" data-product-image="${product.id}" onclick="selectProductImage('${product.id}')">${product.imagePath?'Change image':'Add image'}</button>${product.imagePath?` <button class="btn ghost" onclick="removeProductImage('${product.id}')">Remove image</button>`:''}`:'';
+    const baseRow=`<tr><td><b>${productImage} ${esc(product.name)}</b><small>${esc(product.unit)}</small></td><td>${esc(product.category)}</td><td>${money(product.price)}<small>GST ${product.gstRate||0}%</small></td><td><span class="${stockClass}">${product.stock}</span><small>Alert at ${product.lowStockThreshold||0}</small></td><td>${window.canManageProducts?`${imageActions} <button class="btn ghost" onclick="editProduct('${product.id}')">Edit</button> <button class="btn secondary" onclick="adjustProductStock('${product.id}',null,${product.stock})">Stock</button> <button class="btn secondary" onclick="addVariantPrompt('${product.id}')">＋ Variant</button> <button class="btn danger" onclick="deleteProduct('${product.id}')">Archive</button>`:'<span class="muted">View only</span>'}</td></tr>`;
     const variantRows=(product.variants||[]).map(variant=>`<tr><td>↳ ${esc(product.name)} — ${esc(variant.name)}<small>${esc(variant.unit)} · ×${variant.multiplier} base units</small></td><td>Variant</td><td>${money(variant.price)}<small>GST ${variant.gstRate||0}%</small></td><td>${variant.stock}</td><td>${window.canManageProducts?`<button class="btn ghost" onclick="editVariant('${product.id}','${variant.id}')">Edit</button> <button class="btn secondary" onclick="adjustProductStock('${product.id}','${variant.id}',${variant.stock})">Stock</button> <button class="btn danger" onclick="archiveVariant('${product.id}','${variant.id}')">Archive</button>`:''}</td></tr>`).join('');
     return baseRow+variantRows;
   }).join('');
   document.getElementById('productTable').innerHTML=rows||'<tr><td colspan="5" class="empty">No products yet.</td></tr>';
+}
+function selectProductImage(productId){
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can manage product images');return}
+  imageProductId=productId;
+  productImageInput.value='';
+  productImageInput.click();
+}
+async function uploadProductImage(event){
+  const file=event.currentTarget.files?.[0];
+  const productId=imageProductId;
+  imageProductId=null;
+  if(!file||!productId)return;
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can manage product images');return}
+  const product=products.find(item=>item.id===productId);
+  if(!product){toast('Product not found');return}
+  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  const extension=extensions[file.type];
+  if(!extension){toast('Choose a JPG, PNG, or WebP image');return}
+  if(file.size>5*1024*1024){toast('Product images must be 5 MB or smaller');return}
+  const imageButton=document.querySelector(`[data-product-image="${productId}"]`);
+  if(imageButton){imageButton.disabled=true;imageButton.textContent='Uploading…'}
+  const path=`${currentOwnerId}/${productId}/${crypto.randomUUID()}.${extension}`;
+  const storage=supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET);
+  try{
+    const {error:uploadError}=await storage.upload(path,file,{
+      cacheControl:'3600',upsert:false,contentType:file.type
+    });
+    if(uploadError)throw uploadError;
+    const {data:updated,error:updateError}=await supabaseClient.from('products')
+      .update({image_path:path,updated_at:new Date().toISOString()})
+      .eq('id',productId).eq('owner_id',currentOwnerId).select('id').maybeSingle();
+    if(updateError||!updated){
+      const {error:cleanupError}=await storage.remove([path]);
+      const reason=updateError?.message||'Product image was not linked to the product.';
+      throw new Error(cleanupError?`${reason} Uploaded image cleanup failed: ${cleanupError.message}`:reason);
+    }
+    const previousPath=product.imagePath;
+    product.imagePath=path;
+    product.imageUrl=storage.getPublicUrl(path).data.publicUrl;
+    renderProductTable();
+    renderProducts();
+    if(previousPath){
+      const {error:removeError}=await storage.remove([previousPath]);
+      if(removeError){toast('Image updated, but the previous image could not be removed: '+removeError.message);return}
+    }
+    toast('Product image saved to cloud');
+  }catch(error){
+    toast('Could not upload product image: '+(error.message||error));
+  }finally{
+    if(imageButton)imageButton.disabled=false;
+    productImageInput.value='';
+  }
+}
+async function removeProductImage(productId){
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can manage product images');return}
+  const product=products.find(item=>item.id===productId);
+  if(!product?.imagePath)return;
+  if(!confirm('Remove this product image?'))return;
+  const previousPath=product.imagePath;
+  const {data,error}=await supabaseClient.from('products')
+    .update({image_path:null,updated_at:new Date().toISOString()})
+    .eq('id',productId).eq('owner_id',currentOwnerId).select('id').maybeSingle();
+  if(error){toast('Could not remove product image: '+error.message);return}
+  if(!data){toast('Product image was not removed');return}
+  product.imagePath=null;
+  product.imageUrl='';
+  renderProductTable();
+  renderProducts();
+  const {error:removeError}=await supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).remove([previousPath]);
+  if(removeError){toast('Image removed from product, but stored file cleanup failed: '+removeError.message);return}
+  toast('Product image removed');
 }
 async function addProductPrompt(){
   if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can add products');return}
