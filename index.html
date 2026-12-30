@@ -313,7 +313,7 @@ function go(page) {
 
   window.scrollTo(0, 0);
 }
-document.querySelector('.mobilebar').insertAdjacentHTML('beforeend','<button data-page="customers"><span>♙</span>Customers</button><button data-page="udhar"><span>₹</span>Udhar</button>');
+document.querySelector('.mobilebar [data-page="settings"]').insertAdjacentHTML('beforebegin','<button data-page="customers"><span>♙</span>Customers</button><button data-page="udhar"><span>₹</span>Udhar</button>');
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function catalogEntries(){
   return products.flatMap(p=>{
