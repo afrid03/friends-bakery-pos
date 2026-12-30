@@ -26,6 +26,8 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 .mobilebar{background:#fff!important;border-top:1px solid #e1e8e3!important;box-shadow:0 -5px 20px rgba(24,52,36,.05)!important}.mobilebar button{color:#68776e!important}.mobilebar button.active{color:#16845a!important}
 #loginScreen{background:#f5f7f6!important}#loginScreen>.panel{background:#fff!important;border:1px solid #e1e8e3!important;box-shadow:0 12px 36px rgba(24,52,36,.1)!important}#loginScreen h2{color:#1d2b23!important}#loginScreen .muted{color:#68776e!important}
 
+@media(max-width:680px){.app{padding-bottom:calc(54px + env(safe-area-inset-bottom))}.mobilebar{display:flex;justify-content:space-around}.mobilebar button{flex:1;min-width:0;min-height:44px;padding:3px 1px;font-size:8px;overflow-wrap:anywhere}}
+
 </style></head><body>
 <div id="loginScreen" style="position:fixed;inset:0;z-index:1000;background:#071d17;display:grid;place-items:center;padding:20px">
   <div class="panel" style="width:min(420px,100%);padding:30px">
@@ -311,6 +313,7 @@ function go(page) {
 
   window.scrollTo(0, 0);
 }
+document.querySelector('.mobilebar').insertAdjacentHTML('beforeend','<button data-page="customers"><span>♙</span>Customers</button><button data-page="udhar"><span>₹</span>Udhar</button>');
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function catalogEntries(){
   return products.flatMap(p=>{
