@@ -34,6 +34,9 @@ database restore, apply them in this order:
    `202612300002_enforce_pos_workflow_permissions.sql`. It removes direct
    browser writes to bills, payments, and stock so those workflows must use
    the authorized RPCs.
+4. Apply `202612300003_customer_loyalty_points.sql` to award one point for
+   every ₹100 actually collected. Spend below ₹100 carries forward between
+   purchases; historical payments are not backfilled.
 
 Do not apply migration 002 before deploying a client that uses the new RPCs.
 Test the migrations and role permissions on a non-production project first.
