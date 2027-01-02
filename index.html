@@ -30,6 +30,7 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 .product-image{display:block;width:100%;height:88px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#f2f6f3}
 .product-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}.brandmark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .customer-snapshot{border:1px solid #dfe8e1;background:#f7faf8;border-radius:11px;padding:12px;margin:12px 0;font-size:12px}.customer-snapshot[hidden]{display:none}.customer-snapshot p{margin:0 0 10px}.shoplogo-preview{min-height:44px;display:flex;align-items:center}.shoplogo-preview img{max-width:180px;max-height:90px;object-fit:contain;border-radius:8px}.shoplogo-preview span{color:#68776e;font-size:12px}.public-catalog{min-height:100vh;background:#f5f7f6;color:#1d2b23;padding:24px 16px 48px}.public-catalog-inner{max-width:1050px;margin:0 auto}.public-catalog-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.public-catalog-logo{width:64px;height:64px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e1e8e3}.public-catalog-title{margin:0;font:800 25px Manrope}.public-catalog-subtitle{margin:5px 0 0;color:#68776e;font-size:13px}.public-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.public-catalog-card{background:#fff;border:1px solid #e1e8e3;border-radius:15px;overflow:hidden}.public-catalog-card>img{display:block;width:100%;height:160px;object-fit:cover;background:#f1f5f2}.public-catalog-card-content{padding:14px}.public-catalog-card h2{font:700 16px Manrope;margin:0 0 4px}.public-catalog-category{font-size:11px;color:#68776e}.public-catalog-price{font-weight:800;color:#16845a;margin-top:12px}.public-catalog-variants{display:grid;gap:7px;margin-top:11px}.public-catalog-variant{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #edf1ee;padding-top:7px;font-size:12px}.public-catalog-status{padding:24px;text-align:center;color:#68776e}
+.field textarea{font:inherit;background:#fff;border:1px solid #d8e2db;border-radius:9px;padding:10px;color:#1d2b23;min-width:0;width:100%;min-height:72px;resize:vertical}
 
 </style></head><body>
 <main id="publicCatalogPage" class="public-catalog" hidden><div class="public-catalog-inner"><header class="public-catalog-header"><div id="publicCatalogLogo"></div><div><h1 class="public-catalog-title" id="publicCatalogShop">Friend's Bakery</h1><p class="public-catalog-subtitle">Products, pack sizes and prices</p></div></header><div id="publicCatalogStatus" class="public-catalog-status" role="status">Loading products…</div><div id="publicCatalogGrid" class="public-catalog-grid"></div></div></main>
@@ -51,11 +52,13 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 <section class="page" id="products"><div class="panelhead"><div><h2 class="sectiontitle">Product catalogue</h2><p class="sectiondesc">Manage products for any kind of shop.</p></div><button class="btn lime" onclick="addProductPrompt()">＋ Add product</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="productTable"></tbody></table></div></div></section>
 <section class="page" id="history"><h2 class="sectiontitle">Sales & bills</h2><p class="sectiondesc">Your saved transactions, payment methods and outstanding balances.</p><div class="panel"><div class="panelhead"><input class="search" style="max-width:320px" id="billSearch" placeholder="Search bill or customer…" oninput="renderHistory()"><button class="btn secondary" onclick="exportCSV()">↓ Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Bill no.</th><th>Customer</th><th>Date</th><th>Total</th><th>Paid</th><th>Payment</th><th>Action</th></tr></thead><tbody id="historyTable"></tbody></table></div></div></section>
 <section class="page" id="udhar"><h2 class="sectiontitle">Udhar collection</h2><p class="sectiondesc">View customer balances, review payment history, and record collections.</p><div class="panel"><div class="panelhead"><input id="udharSearch" class="search" style="max-width:320px" placeholder="Search customer or bill…" oninput="renderUdhar()"><select id="udharSort" class="search" style="max-width:220px" onchange="renderUdhar()"><option value="oldest">Oldest first</option><option value="newest">Newest first</option><option value="high">Balance: high to low</option><option value="low">Balance: low to high</option></select></div><div class="tablewrap"><table><thead><tr><th>Bill no.</th><th>Customer · contact details</th><th>Bill total</th><th>Paid</th><th>Balance due</th><th>Action</th></tr></thead><tbody id="udharTable"></tbody></table></div></div></section>
-<section class="page" id="customers"><div class="panelhead"><div><h2 class="sectiontitle">Customers</h2><p class="sectiondesc">Earn 1 loyalty point per ₹100 actually paid; smaller spends carry forward.</p></div><button class="btn lime" onclick="addCustomerPrompt()">＋ Add customer</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Total purchases</th><th>Pending</th><th>Loyalty points</th><th>Statement</th></tr></thead><tbody id="customerTable"></tbody></table></div></div></section>
+<section class="page" id="customers"><div class="panelhead"><div><h2 class="sectiontitle">Customers</h2><p class="sectiondesc">Earn 1 loyalty point per ₹100 actually paid; smaller spends carry forward.</p></div><button class="btn lime" onclick="addCustomerPrompt()">＋ Add customer</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Total purchases</th><th>Pending</th><th>Loyalty points</th><th>Actions</th></tr></thead><tbody id="customerTable"></tbody></table></div></div></section>
 <section class="page" id="settings"><h2 class="sectiontitle">Shop settings</h2><p class="sectiondesc">Manage bakery details, GST, invoices, and payment display.</p><div class="settingsgrid"><div class="settingcard"><h3>Shop information</h3><p>This information appears on printed and shared bills.</p><div class="field"><label>Shop name</label><input id="setShop" value="Friend's Bakery"></div><div class="field"><label>Phone</label><input id="setPhone" placeholder="Shop phone"></div><div class="field"><label>Address</label><input id="setAddress" placeholder="Shop address"></div><div class="field"><label>UPI ID</label><input id="setUpi" placeholder="yourname@upi"></div><button class="btn lime" onclick="saveSettings()">Save shop details</button></div><div class="settingcard"><h3>GST and invoices</h3><p>GST is added on top of listed prices and displayed separately on the bill.</p><div class="field"><label>GSTIN (optional)</label><input id="setGstNumber" placeholder="GST registration number"></div><div class="field"><label>Invoice prefix</label><input id="setInvoicePrefix" value="FB"></div><div class="field"><label><input id="setGstEnabled" type="checkbox" style="width:auto;margin-right:8px">Enable GST for new bills</label></div><div class="swatches"><button class="swatch" style="background:#137b50" onclick="setAccent('#137b50')"></button><button class="swatch" style="background:#3156b8" onclick="setAccent('#3156b8')"></button><button class="swatch" style="background:#b35c2c" onclick="setAccent('#b35c2c')"></button><button class="swatch" style="background:#7439a6" onclick="setAccent('#7439a6')"></button></div><div class="field"><label>Invoice footer note</label><input id="setFooter" value="Thank you for shopping with us!"></div><button class="btn secondary" onclick="saveSettings()">Save invoice settings</button></div><div class="settingcard"><h3>Data & privacy</h3><p>Cloud records are scoped to your bakery. No payment is processed or automatically verified by this app. Keep a regular backup of your records.</p><button class="btn secondary" onclick="exportBackup()">Download data backup</button><button class="btn ghost" style="margin-left:8px" onclick="showPriceAudit()">Price override audit</button></div><div class="settingcard"><h3>About Friend's Bakery POS</h3><p>Online-first bakery billing with staff roles, inventory, customer accounts and Udhar collections.</p><p class="tiny">INR · Supabase cloud data</p></div></div></section>
 </main></div><nav class="mobilebar"><button class="active" data-page="dashboard"><span>▦</span>Home</button><button data-page="billing"><span>＋</span>New bill</button><button data-page="products"><span>▤</span>Products</button><button data-page="history"><span>◷</span>Bills</button><button data-page="settings"><span>⚙</span>Settings</button></nav>
 <div class="modalback" id="paymentModal"><div class="modal"><div class="panelhead"><div><div class="eyebrow">CHECKOUT</div><h2>Collect payment</h2></div><button class="btn ghost" onclick="closePayment()">✕</button></div><div class="payamount" id="payTotal">₹0.00</div><p style="text-align:center">Choose how your customer wants to pay.</p><div class="paychoices"><button class="paychoice active" data-method="UPI" onclick="chooseMethod('UPI')">▦<br>UPI</button><button class="paychoice" data-method="Cash" onclick="chooseMethod('Cash')">₹<br>Cash</button><button class="paychoice" data-method="Card" onclick="chooseMethod('Card')">▣<br>Card</button><button class="paychoice" data-method="Bank Transfer" onclick="chooseMethod('Bank Transfer')">↗<br>Bank</button><button class="paychoice" data-method="Udhar" onclick="chooseMethod('Udhar')">◷<br>Udhar</button></div><div class="field"><label>Amount received now (₹)</label><input id="receivedAmount" type="number" min="0" oninput="updatePaymentPreview()"></div><div class="field"><label>Payment note (optional)</label><input id="paymentNote" placeholder="e.g. UPI ref, cash received by…"></div><div class="actions"><button class="btn secondary" onclick="addSplit()">＋ Add another payment method</button></div><div id="splitRows"></div><div class="totalrow" style="margin-top:12px"><span>Paid now</span><b id="paidPreview">₹0.00</b></div><div class="totalrow"><span>Balance / Udhar</span><b id="balancePreview">₹0.00</b></div><div id="qrArea" style="display:none"><div class="qrbox" id="qrbox">UPI QR preview</div><div class="tiny muted" style="text-align:center" id="upiString"></div></div><div class="modalactions"><button class="btn ghost" onclick="closePayment()">Back to bill</button><button class="btn lime" onclick="completeSale()">Save bill ✓</button></div></div></div>
-<div class="modalback" id="invoiceModal"><div class="modal" style="max-height:90vh;overflow:auto"><div class="panelhead"><h2>Bill saved</h2><button class="btn ghost" onclick="closeInvoice()">✕</button></div><div id="invoiceContent"></div><div class="modalactions"><button class="btn secondary" onclick="printInvoice()">Print / PDF</button><button class="btn lime" onclick="shareInvoice()">Share bill</button></div></div></div><div class="toast" id="toast"></div>
+<div class="modalback" id="invoiceModal"><div class="modal" style="max-height:90vh;overflow:auto"><div class="panelhead"><h2>Bill saved</h2><button class="btn ghost" onclick="closeInvoice()">✕</button></div><div id="invoiceContent"></div><div class="modalactions"><button class="btn secondary" onclick="printInvoice()">Print / PDF</button><button class="btn lime" onclick="shareInvoice()">Share bill</button></div></div></div>
+<div class="modalback" id="customerEditModal"><form class="modal" style="max-height:90vh;overflow:auto" onsubmit="saveCustomerEdits(event)"><div class="panelhead"><div><div class="eyebrow">CUSTOMER PROFILE</div><h2>Edit customer</h2></div><button class="btn ghost" type="button" onclick="closeCustomerEdit()">✕</button></div><div class="field"><label for="editCustomerName">Name</label><input id="editCustomerName" required maxlength="200" autocomplete="name"></div><div class="field"><label for="editCustomerPhone">Phone number</label><input id="editCustomerPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel"></div><div class="field"><label for="editCustomerAddress">Address</label><textarea id="editCustomerAddress" maxlength="500" autocomplete="street-address"></textarea></div><div class="field"><label for="editCustomerPoints">Loyalty points</label><input id="editCustomerPoints" type="number" min="0" step="1" required inputmode="numeric"></div><div class="modalactions"><button class="btn ghost" type="button" onclick="closeCustomerEdit()">Cancel</button><button class="btn lime" type="submit">Save changes</button></div></form></div>
+<div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -987,14 +990,65 @@ function renderUdhar(){
     return `<tr><td><b>${esc(bill.id)}</b><small>${new Date(bill.date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</small></td><td><b>${esc(name)}</b><small>Phone: ${esc(phoneValue||'Not on record')}</small><small>Address: ${esc(address||'Not on record')}</small><small>Loyalty: ${points} point${points===1?'':'s'}</small><small>${methods||'No payments yet'}</small></td><td>${money(bill.total)}</td><td>${money(bill.paid)}</td><td><b>${money(bill.balance)}</b></td><td><button class="btn lime" onclick="collectUdhar('${bill.cloudSaleId}')">Collect payment</button>${phone?` <a class="btn ghost" href="${reminder}" target="_blank" rel="noopener noreferrer">WhatsApp reminder</a>`:''}</td></tr>`;
   }).join('')||'<tr><td colspan="6" class="empty">No outstanding Udhar balances match this search.</td></tr>';
 }
+let editingCustomerId=null;
 function renderCustomers(){
   const rows=customers.map(customer=>{
     const purchases=bills.filter(bill=>customer.id?bill.customerId===customer.id:(customer.phone?bill.phone===customer.phone:bill.customer===customer.name));
     const spent=purchases.reduce((sum,bill)=>sum+Number(bill.total||0),0);
     const due=purchases.reduce((sum,bill)=>sum+Number(bill.balance||0),0);
-    return `<tr><td><b>${esc(customer.name)}</b></td><td>${esc(customer.phone||'—')}</td><td>${money(spent)}</td><td>${money(due)}</td><td><b>${Number(customer.loyalty_points||0).toLocaleString('en-IN')}</b></td><td><button class="btn ghost" onclick="viewCustomerStatement('${esc(customer.id)}')">Statement</button>${customer.phone?` <button class="btn secondary" onclick="draftLoyaltyReminder('${esc(customer.id)}')">WhatsApp points</button>`:''}</td></tr>`;
+    const actions=`<button class="btn ghost" onclick="viewCustomerStatement('${esc(customer.id)}')">Statement</button>${customer.phone?` <button class="btn secondary" onclick="draftLoyaltyReminder('${esc(customer.id)}')">WhatsApp points</button>`:''}${window.canManageCustomers?` <button class="btn lime" onclick="editCustomer('${esc(customer.id)}')">Edit</button>`:''}`;
+    return `<tr><td><b>${esc(customer.name)}</b></td><td>${esc(customer.phone||'—')}</td><td>${esc(customer.address||'—')}</td><td>${money(spent)}</td><td>${money(due)}</td><td><b>${Number(customer.loyalty_points||0).toLocaleString('en-IN')}</b></td><td>${actions}</td></tr>`;
   });
-  document.getElementById('customerTable').innerHTML=rows.join('')||'<tr><td colspan="6" class="empty">Customers appear here when you save a bill with customer details.</td></tr>';
+  document.getElementById('customerTable').innerHTML=rows.join('')||'<tr><td colspan="7" class="empty">Customers appear here when you save a bill with customer details.</td></tr>';
+}
+function editCustomer(customerId){
+  if(!window.canManageCustomers||!currentOwnerId){toast('Only the owner or manager can edit customers');return}
+  const customer=customers.find(item=>String(item.id)===String(customerId));
+  if(!customer){toast('Customer not found');return}
+  editingCustomerId=customer.id;
+  document.getElementById('editCustomerName').value=customer.name||'';
+  document.getElementById('editCustomerPhone').value=customer.phone||'';
+  document.getElementById('editCustomerAddress').value=customer.address||'';
+  document.getElementById('editCustomerPoints').value=Number(customer.loyalty_points||0);
+  document.getElementById('customerEditModal').classList.add('show');
+  document.getElementById('editCustomerName').focus();
+}
+function closeCustomerEdit(){
+  document.getElementById('customerEditModal').classList.remove('show');
+  editingCustomerId=null;
+}
+async function saveCustomerEdits(event){
+  event.preventDefault();
+  if(!window.canManageCustomers||!currentOwnerId){toast('Only the owner or manager can edit customers');return}
+  const customer=customers.find(item=>String(item.id)===String(editingCustomerId));
+  if(!customer){toast('Customer not found');closeCustomerEdit();return}
+  const name=document.getElementById('editCustomerName').value.trim();
+  const phone=document.getElementById('editCustomerPhone').value.trim();
+  const address=document.getElementById('editCustomerAddress').value.trim();
+  const loyaltyPoints=Number(document.getElementById('editCustomerPoints').value);
+  if(!name){toast('Enter a customer name');return}
+  if(phone&&!/^[0-9+()\-\s]{7,20}$/.test(phone)){toast('Enter a valid phone number');return}
+  if(!Number.isSafeInteger(loyaltyPoints)||loyaltyPoints<0){toast('Enter a non-negative whole number of loyalty points');return}
+  const form=event.currentTarget;
+  const submitButton=form.querySelector('button[type="submit"]');
+  submitButton.disabled=true;
+  try{
+    const {data,error}=await supabaseClient.from('customers')
+      .update({name,phone:phone||null,address:address||null,loyalty_points:loyaltyPoints})
+      .eq('id',customer.id).eq('owner_id',currentOwnerId)
+      .select('id,name,phone,address,loyalty_points').maybeSingle();
+    if(error)throw error;
+    if(!data){toast('Customer was not updated');return}
+    Object.assign(customer,data);
+    save();
+    renderCustomers();
+    closeCustomerEdit();
+    toast('Customer details saved to cloud');
+  }catch(error){
+    toast('Could not update customer: '+(error?.message||String(error)));
+  }finally{
+    submitButton.disabled=false;
+  }
 }
 function draftLoyaltyReminder(customerId){
   const customer=customers.find(item=>item.id===customerId);
