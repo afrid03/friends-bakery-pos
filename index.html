@@ -773,31 +773,52 @@ async function editProduct(id){
   toast('Product updated in cloud');
 }
 async function addVariantPrompt(productId){
-  if(!window.canManageProducts){toast('Your account cannot manage variants');return}
+  if(!window.canManageProducts||!currentOwnerId){toast('Only the owner or manager can manage variants');return}
+  const product=products.find(item=>item.id===productId);
+  if(!product){toast('Product not found. Refresh the product list and try again.');return}
   const name=prompt('Variant name (for example: 500 g, Pack of 6, Large, or Red):');
   if(name===null)return;
   if(!name.trim()){toast('Enter a variant name');return}
-  const price=Number(prompt('Variant price before GST (₹):','0'));
-  const openingStock=Number(prompt('Opening stock in variant units:','0'));
-  const multiplier=Number(prompt('Base units deducted per variant sold:','1'));
-  const gstRate=Number(prompt('GST rate (%):','0'));
-  const unit=prompt('Unit name:','piece')||'piece';
+  const rawPrice=prompt('Variant price before GST (₹):','0');
+  if(rawPrice===null)return;
+  const rawStock=prompt('Opening stock in variant units:','0');
+  if(rawStock===null)return;
+  const rawMultiplier=prompt('Base units deducted per variant sold:','1');
+  if(rawMultiplier===null)return;
+  const rawGstRate=prompt('GST rate (%):','0');
+  if(rawGstRate===null)return;
+  const rawUnit=prompt('Unit name:','piece');
+  if(rawUnit===null)return;
+  const price=Number(rawPrice);
+  const openingStock=Number(rawStock);
+  const multiplier=Number(rawMultiplier);
+  const gstRate=Number(rawGstRate);
+  const unit=rawUnit.trim()||'piece';
   if(![price,openingStock,multiplier,gstRate].every(Number.isFinite)||price<0||openingStock<0||multiplier<=0||gstRate<0||gstRate>100){toast('Enter valid variant details');return}
-  const {data,error}=await supabaseClient.from('product_variants').insert({
-    owner_id:currentOwnerId,product_id:productId,variant_name:name.trim(),
-    price,cost_price:0,stock_quantity:0,unit,gst_rate:gstRate,
-    base_unit_multiplier:multiplier,is_active:true
-  }).select('id').single();
-  if(error){toast('Could not add variant: '+error.message);return}
-  if(openingStock>0){
-    const {error:stockError}=await supabaseClient.rpc('adjust_product_stock',{
-      p_owner_id:currentOwnerId,p_product_id:productId,p_variant_id:data.id,
-      p_quantity_delta:openingStock,p_reason:'Opening stock'
-    });
-    if(stockError){toast('Variant was created, but opening stock was not saved: '+stockError.message);await loadProductsFromCloud();return}
+  try{
+    const {data,error}=await supabaseClient.from('product_variants').insert({
+      owner_id:currentOwnerId,product_id:productId,variant_name:name.trim(),
+      price,cost_price:0,stock_quantity:0,unit,gst_rate:gstRate,
+      base_unit_multiplier:multiplier,is_active:true
+    }).select('id').single();
+    if(error)throw error;
+    if(!data?.id)throw new Error('The database did not return the new variant ID.');
+    if(openingStock>0){
+      const {error:stockError}=await supabaseClient.rpc('adjust_product_stock',{
+        p_owner_id:currentOwnerId,p_product_id:productId,p_variant_id:data.id,
+        p_quantity_delta:openingStock,p_reason:'Opening stock'
+      });
+      if(stockError){
+        await loadProductsFromCloud();
+        toast('Variant was created, but opening stock was not saved: '+stockError.message);
+        return;
+      }
+    }
+    await loadProductsFromCloud();
+    toast('Variant saved to cloud');
+  }catch(error){
+    toast('Could not add variant: '+(error.message||error));
   }
-  await loadProductsFromCloud();
-  toast('Variant saved to cloud');
 }
 async function editVariant(productId,variantId){
   if(!window.canManageProducts){toast('Your account cannot edit variants');return}

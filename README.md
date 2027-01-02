@@ -49,6 +49,9 @@ database restore, apply them in this order:
 7. Deploy and verify the updated website, then apply
    `202612300006_revoke_legacy_sale_rpc.sql`. This removes the old sale RPC so
    authenticated clients cannot bypass the Udhar customer-details checks.
+8. Apply `202701020007_product_variant_permissions.sql` to allow only owners
+   and managers to add or edit variants for their active products, while all
+   bakery roles can read their variants.
 
 Do not apply migrations 002 or 006 before deploying a client that uses the
 replacement RPCs. The no-login catalogue deliberately excludes customer
