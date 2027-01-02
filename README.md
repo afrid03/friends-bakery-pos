@@ -52,6 +52,13 @@ database restore, apply them in this order:
 8. Apply `202701020007_product_variant_permissions.sql` to allow only owners
    and managers to add or edit variants for their active products, while all
    bakery roles can read their variants.
+9. Apply `202701020008_customer_profile_edit_permissions.sql` to let
+   authenticated owners and managers update only customer name, phone,
+   address, and loyalty points.
+10. Apply `202701020009_customer_loyalty_redemption.sql` before deploying the
+    loyalty redemption controls. It records redeemed points on new bills and
+    atomically deducts them from the matching customer account. One point
+    reduces the final bill total by ₹1; redemption does not earn points.
 
 Do not apply migrations 002 or 006 before deploying a client that uses the
 replacement RPCs. The no-login catalogue deliberately excludes customer

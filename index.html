@@ -304,7 +304,7 @@ async function loadPublicCatalog(){
 async function loadSalesFromCloud(){
   if(!currentOwnerId) return;
   const {data:sales,error:salesError}=await supabaseClient.from('sales')
-    .select('id,owner_id,customer_id,invoice_number,subtotal,discount,tax_amount,total,status,gst_enabled,notes,created_at')
+    .select('id,owner_id,customer_id,invoice_number,subtotal,discount,tax_amount,total,loyalty_points_redeemed,status,gst_enabled,notes,created_at')
     .eq('owner_id',currentOwnerId).order('created_at',{ascending:false});
   if(salesError) throw salesError;
   const ids=(sales||[]).map(x=>x.id);
@@ -334,7 +334,7 @@ async function loadSalesFromCloud(){
     const pays=paymentsBySale[s.id]||[];
     const paid=Number(pays.reduce((sum,x)=>sum+x.amount,0).toFixed(2));
     const total=Number(s.total||0);
-    return {id:s.invoice_number||s.id,cloudSaleId:s.id,customerId:s.customer_id,customer:customer.name||'Walk-in customer',phone:customer.phone||'',address:customer.address||'',date:s.created_at,items:itemsBySale[s.id]||[],subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),taxAmount:Number(s.tax_amount||0),gstEnabled:Boolean(s.gst_enabled),total,paid,balance:Number(Math.max(0,total-paid).toFixed(2)),payments:pays};
+    return {id:s.invoice_number||s.id,cloudSaleId:s.id,customerId:s.customer_id,customer:customer.name||'Walk-in customer',phone:customer.phone||'',address:customer.address||'',date:s.created_at,items:itemsBySale[s.id]||[],subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),loyaltyPointsRedeemed:Number(s.loyalty_points_redeemed||0),taxAmount:Number(s.tax_amount||0),gstEnabled:Boolean(s.gst_enabled),total,paid,balance:Number(Math.max(0,total-paid).toFixed(2)),payments:pays};
   });
   save();renderHistory();renderUdhar();renderCustomers();renderDashboard();renderBillCustomerInfo();
 }
@@ -433,7 +433,22 @@ function hasStockShortage(){
   }
   return products.some(product=>(requiredByProduct.get(product.id)||0)>product.stock);
 }
-function clearCart(){cart=[];renderCart()}
+function clearCart(){
+  cart=[];
+  const redeemToggle=document.getElementById('redeemLoyaltyToggle');
+  const redeemInput=document.getElementById('redeemLoyaltyPoints');
+  if(redeemToggle)redeemToggle.checked=false;
+  if(redeemInput){redeemInput.value='0';redeemInput.disabled=true}
+  renderCart();
+}
+function toggleLoyaltyRedemption(){
+  const toggle=document.getElementById('redeemLoyaltyToggle');
+  const pointsInput=document.getElementById('redeemLoyaltyPoints');
+  if(!toggle||!pointsInput)return;
+  pointsInput.disabled=!toggle.checked;
+  if(toggle.checked)pointsInput.value=String(totals().maxRedeemablePoints);
+  renderCart();
+}
 function totals(){
   const sub=cart.reduce((sum,item)=>sum+Math.round(item.price*item.qty*100)/100,0);
   const entered=Number(document.getElementById('discount')?.value||0);
@@ -442,15 +457,39 @@ function totals(){
     const line=Math.round(item.price*item.qty*100)/100;
     return sum+Math.round((line-disc*line/sub)*(item.gstRate||0))/100;
   },0):0;
-  return{sub,disc,tax,total:Math.round((sub-disc+tax)*100)/100};
+  const preLoyaltyTotal=Math.round((sub-disc+tax)*100)/100;
+  const customer=findCustomerByPhone(document.getElementById('billPhone')?.value||'');
+  const availablePoints=Math.max(0,Math.floor(Number(customer?.loyalty_points||0)));
+  const maxRedeemablePoints=Math.min(availablePoints,Math.floor(preLoyaltyTotal+0.000001));
+  const redeemToggle=document.getElementById('redeemLoyaltyToggle');
+  const redeemInput=document.getElementById('redeemLoyaltyPoints');
+  const requestedPoints=Number(redeemInput?.value||0);
+  const loyaltyPointsRedeemed=redeemToggle?.checked&&Number.isSafeInteger(requestedPoints)
+    ?Math.min(maxRedeemablePoints,Math.max(0,requestedPoints)):0;
+  return{sub,disc,tax,preLoyaltyTotal,maxRedeemablePoints,loyaltyPointsRedeemed,
+    loyaltyDiscount:loyaltyPointsRedeemed,total:Math.round((preLoyaltyTotal-loyaltyPointsRedeemed)*100)/100};
 }
 function renderCart(){
   const el=document.getElementById('cartItems');
   if(!el)return;
   el.innerHTML=cart.length?cart.map(item=>`<div class="cartitem"><div><b>${esc(item.name)}</b><small>${money(item.price)} each${item.price!==item.defaultPrice?' · default '+money(item.defaultPrice):''}</small><button class="btn ghost" style="padding:5px 8px;margin-top:5px" onclick="changeLinePrice('${item.cartKey}')">Change bill price</button></div><div class="qty"><button onclick="changeQty('${item.cartKey}',-1)">−</button><span>${item.qty}</span><button onclick="changeQty('${item.cartKey}',1)">＋</button></div></div>`).join(''):'<div class="empty">Your bill is empty. Add products to get started.</div>';
   const value=totals();
+  const redeemInput=document.getElementById('redeemLoyaltyPoints');
+  if(redeemInput){
+    redeemInput.max=String(value.maxRedeemablePoints);
+    const requested=Number(redeemInput.value||0);
+    if(Number.isFinite(requested)&&(requested<0||requested>value.maxRedeemablePoints||!Number.isInteger(requested))){
+      redeemInput.value=String(Math.min(value.maxRedeemablePoints,Math.max(0,Math.floor(requested))));
+    }
+  }
   document.getElementById('subtotal').textContent=money(value.sub);
   document.getElementById('discountVal').textContent='−'+money(value.disc);
+  const loyaltyRow=document.getElementById('loyaltyDiscountRow');
+  if(loyaltyRow){
+    loyaltyRow.style.display=value.loyaltyPointsRedeemed>0?'':'none';
+    document.getElementById('loyaltyRedeemedCount').textContent=String(value.loyaltyPointsRedeemed);
+    document.getElementById('loyaltyDiscountVal').textContent='−'+money(value.loyaltyDiscount);
+  }
   document.getElementById('taxRow').style.display=settings.gstEnabled?'':'none';
   document.getElementById('taxAmount').textContent=money(value.tax);
   document.getElementById('grandTotal').textContent=money(value.total);
@@ -501,11 +540,11 @@ async function completeSale(){
   saveButton.disabled=true;
   saveButton.textContent='Saving…';
   try{
-    const {data,error}=await supabaseClient.rpc('create_sale_with_customer_details',{
+    const {data,error}=await supabaseClient.rpc('create_sale_with_loyalty_redemption',{
       p_owner_id:currentOwnerId,p_customer_name:name,p_customer_phone:phone||null,
       p_customer_address:address||null,
       p_items:items,p_discount:t.disc,p_gst_enabled:Boolean(settings.gstEnabled),
-      p_payments:payList
+      p_payments:payList,p_loyalty_points_redeemed:t.loyaltyPointsRedeemed
     });
     if(error)throw error;
     const saved=data?.[0];
@@ -514,7 +553,8 @@ async function completeSale(){
     const bill={id:saved.invoice_number,cloudSaleId:saved.sale_id,date:now.toISOString(),
       customer:name,phone,address,items:cart.map(x=>({name:x.name,price:x.price,
         originalPrice:x.defaultPrice,qty:x.qty,productId:x.productId,variantId:x.variantId})),
-      subtotal:t.sub,discount:t.disc,taxAmount:t.tax,gstEnabled:Boolean(settings.gstEnabled),
+      subtotal:t.sub,discount:t.disc,loyaltyPointsRedeemed:t.loyaltyPointsRedeemed,
+      taxAmount:t.tax,gstEnabled:Boolean(settings.gstEnabled),
       total:t.total,paid:Number(paid.toFixed(2)),
       balance:Number(Math.max(0,t.total-paid).toFixed(2)),payments:payList};
     bills.unshift(bill);
@@ -542,11 +582,21 @@ async function completeSale(){
 function showInvoice(b){document.getElementById('invoiceContent').innerHTML=invoiceHTML(b);document.getElementById('invoiceModal').classList.add('show')}
 function invoiceHTML(b){
   const logo=settings.logoUrl?`<img src="${esc(settings.logoUrl)}" alt="" style="width:64px;height:64px;object-fit:contain">`:'';
-  return `<div class="billpaper" id="printable"><div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px">${logo}<div><h2>${esc(settings.shop)}</h2><p class="muted">${esc(settings.address)}<br>${esc(settings.phone)}${settings.gstNumber?'<br>GSTIN: '+esc(settings.gstNumber):''}</p></div></div><div style="text-align:right"><b style="color:${settings.accent}">INVOICE</b><p>${esc(b.id)}<br>${new Date(b.date).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p></div></div><hr style="border:0;border-top:2px solid ${settings.accent}"><p><b>Bill to:</b> ${esc(b.customer)} ${b.phone?' · '+esc(b.phone):''}${b.address?'<br>'+esc(b.address):''}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:230px;margin-top:15px"><p>Subtotal: <b style="float:right">${money(b.subtotal)}</b></p><p>Discount: <b style="float:right">−${money(b.discount)}</b></p>${b.gstEnabled?`<p>GST (exclusive): <b style="float:right">${money(b.taxAmount)}</b></p>`:''}<h3 style="color:${settings.accent}">Total: <span style="float:right">${money(b.total)}</span></h3><p>Paid: <b style="float:right">${money(b.paid)}</b></p><p>Balance: <b style="float:right">${money(b.balance)}</b></p></div><hr><p style="text-align:center">${esc(settings.footer)}</p></div>`;
+  const loyaltyPoints=Number(b.loyaltyPointsRedeemed||0);
+  const loyaltyLine=loyaltyPoints>0?`<p>Loyalty redeemed (${loyaltyPoints} points): <b style="float:right">−${money(loyaltyPoints)}</b></p>`:'';
+  return `<div class="billpaper" id="printable"><div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px">${logo}<div><h2>${esc(settings.shop)}</h2><p class="muted">${esc(settings.address)}<br>${esc(settings.phone)}${settings.gstNumber?'<br>GSTIN: '+esc(settings.gstNumber):''}</p></div></div><div style="text-align:right"><b style="color:${settings.accent}">INVOICE</b><p>${esc(b.id)}<br>${new Date(b.date).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p></div></div><hr style="border:0;border-top:2px solid ${settings.accent}"><p><b>Bill to:</b> ${esc(b.customer)} ${b.phone?' · '+esc(b.phone):''}${b.address?'<br>'+esc(b.address):''}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:230px;margin-top:15px"><p>Subtotal: <b style="float:right">${money(b.subtotal)}</b></p><p>Discount: <b style="float:right">−${money(b.discount)}</b></p>${b.gstEnabled?`<p>GST (exclusive): <b style="float:right">${money(b.taxAmount)}</b></p>`:''}${loyaltyLine}<h3 style="color:${settings.accent}">Total: <span style="float:right">${money(b.total)}</span></h3><p>Paid: <b style="float:right">${money(b.paid)}</b></p><p>Balance: <b style="float:right">${money(b.balance)}</b></p></div><hr><p style="text-align:center">${esc(settings.footer)}</p></div>`;
 }
 function closeInvoice(){document.getElementById('invoiceModal').classList.remove('show')}
 function printInvoice(){const printable=document.getElementById('printable')||document.getElementById('invoiceContent');if(!printable||!printable.innerHTML.trim()){toast('Open a bill or statement before printing');return}const html=printable.outerHTML,win=window.open('','_blank');if(!win){toast('Allow pop-ups to print this bill');return}win.document.write(`<html><head><title>Friend's Bakery POS</title><style>body{font:14px Arial;padding:25px;color:#17241c}.billpaper,.tablewrap{max-width:900px;margin:auto}.billpaper table,.tablewrap table{width:100%;border-collapse:collapse}.billpaper td,.billpaper th,.tablewrap td,.tablewrap th{padding:10px;border-bottom:1px solid #ddd;text-align:left}th{background:#f1f6f2}p{line-height:1.6}small{display:block;color:#58665d}</style></head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);win.document.close()}
-function shareInvoice(){const bill=lastBill;if(!bill)return;const message=`${settings.shop}\nBill ${bill.id}\nCustomer: ${bill.customer}\nTotal: ${money(bill.total)}\nPaid: ${money(bill.paid)}\nBalance: ${money(bill.balance)}\nThank you!`;if(navigator.share)navigator.share({title:'Your bill from '+settings.shop,text:message}).catch(error=>{if(error.name!=='AbortError')toast('Could not share bill: '+error.message)});else if(navigator.clipboard)navigator.clipboard.writeText(message).then(()=>toast('Bill summary copied. Paste it in WhatsApp.')).catch(error=>toast('Could not copy bill: '+error.message));else toast('Sharing is not available in this browser')}
+function shareInvoice(){
+  const bill=lastBill;
+  if(!bill)return;
+  const loyalty=Number(bill.loyaltyPointsRedeemed||0);
+  const message=`${settings.shop}\nBill ${bill.id}\nCustomer: ${bill.customer}${loyalty?`\nLoyalty redeemed: ${loyalty} points (−${money(loyalty)})`:''}\nTotal: ${money(bill.total)}\nPaid: ${money(bill.paid)}\nBalance: ${money(bill.balance)}\nThank you!`;
+  if(navigator.share)navigator.share({title:'Your bill from '+settings.shop,text:message}).catch(error=>{if(error.name!=='AbortError')toast('Could not share bill: '+error.message)});
+  else if(navigator.clipboard)navigator.clipboard.writeText(message).then(()=>toast('Bill summary copied. Paste it in WhatsApp.')).catch(error=>toast('Could not copy bill: '+error.message));
+  else toast('Sharing is not available in this browser');
+}
 function renderDashboard(){let today=new Date().toDateString(),bs=bills.filter(b=>new Date(b.date).toDateString()===today),sum=arr=>arr.reduce((s,b)=>s+b.total,0),paid=arr=>arr.reduce((s,b)=>s+b.paid,0);document.getElementById('todaySales').textContent=money(sum(bs));document.getElementById('todayBills').textContent=bs.length;document.getElementById('collected').textContent=money(paid(bs));document.getElementById('pending').textContent=money(bs.reduce((s,b)=>s+b.balance,0));let days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(6-i));return d});let vals=days.map(d=>bills.filter(b=>new Date(b.date).toDateString()===d.toDateString()).reduce((s,b)=>s+b.total,0)),max=Math.max(1,...vals);document.getElementById('salesBars').innerHTML=days.map((d,i)=>`<div class="barcol"><div class="bar" style="height:${Math.max(4,vals[i]/max*100)}%" title="${money(vals[i])}"></div><span>${d.toLocaleDateString('en-IN',{weekday:'short'})}</span></div>`).join('');document.getElementById('recentActivity').innerHTML=bills.slice(0,5).map(b=>`<div class="activityrow"><div class="acticon">${b.balance?'◷':'✓'}</div><div class="desc"><b>${esc(b.customer)}</b><small>${b.id} · ${new Date(b.date).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</small></div><strong>${money(b.total)}</strong></div>`).join('')||'<div class="empty">No sales yet. Create your first bill.</div>';document.getElementById('sideShop').textContent=settings.shop;document.getElementById('shopLabel').textContent=settings.shop}
 function renderProductTable(){document.getElementById('productTable').innerHTML=products.map(p=>`<tr><td><b>${p.emoji||'📦'} ${esc(p.name)}</b></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td>${window.canManageProducts ? `<button class="btn ghost" onclick="editProduct('${p.id}')">Edit</button> <button class="btn danger" onclick="deleteProduct('${p.id}')">×</button>` : '<span class="muted">View only</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No products yet.</td></tr>'};async function addProductPrompt(){if(!window.canManageProducts){toast('Your account cannot manage products');return}if(!currentOwnerId){toast('Please sign in again');return}let name=prompt('Product name:');if(!name)return;let price=Number(prompt('Selling price (₹):','0'));if(!Number.isFinite(price)||price<0){toast('Enter a valid price');return}let category=prompt('Category:','Bakery')||'Bakery',stock=Number(prompt('Stock quantity:','0'))||0;const {data,error}=await supabaseClient.from('products').insert({owner_id:currentOwnerId,name:name.trim(),category,price,stock_quantity:stock,cost_price:0,unit:'piece',gst_rate:0,is_active:true}).select('id,name,category,sku,price,cost_price,stock_quantity,unit,gst_rate,is_active').single();if(error){toast('Could not add product: '+error.message);return}products.push({id:data.id,name:data.name,category:data.category||'Bakery',emoji:'📦',price:Number(data.price||0),stock:Number(data.stock_quantity||0),sku:data.sku||'',unit:data.unit||'piece',costPrice:Number(data.cost_price||0),gstRate:Number(data.gst_rate||0)});localStorage.setItem('sf_products',JSON.stringify(products));renderProductTable();renderProducts();toast('Product saved to cloud')};async function editProduct(id){if(!window.canManageProducts){toast('Your account cannot edit products');return}let p=products.find(x=>String(x.id)===String(id));if(!p)return;let name=prompt('Product name:',p.name);if(name===null)return;let price=Number(prompt('Price:',p.price));if(!Number.isFinite(price)||price<0){toast('Enter a valid price');return}let stock=Number(prompt('Stock quantity:',p.stock));if(!Number.isFinite(stock)||stock<0){toast('Enter a valid stock quantity');return}const {data,error}=await supabaseClient.from('products').update({name:name.trim(),price,stock_quantity:stock,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',currentOwnerId).select('id').maybeSingle();if(error){toast('Could not update product: '+error.message);return}if(!data){toast('Product was not updated');return}p.name=name.trim();p.price=price;p.stock=stock;localStorage.setItem('sf_products',JSON.stringify(products));renderProductTable();renderProducts();toast('Product updated in cloud')};async function deleteProduct(id){if(!window.canManageProducts){toast('Your account cannot delete products');return}if(!confirm('Delete this product?'))return;const {error}=await supabaseClient.from('products').update({is_active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',currentOwnerId);if(error){toast('Could not delete product: '+error.message);return}products=products.filter(p=>String(p.id)!==String(id));localStorage.setItem('sf_products',JSON.stringify(products));renderProductTable();renderProducts();toast('Product removed from catalogue')};function openBill(id){const bill=bills.find(item=>String(item.id)===String(id));if(!bill){toast('Bill could not be found');return}lastBill=bill;showInvoice(bill)};function renderHistory(){let q=(document.getElementById('billSearch')?.value||'').toLowerCase();document.getElementById('historyTable').innerHTML=bills.filter(b=>(b.id+' '+b.customer).toLowerCase().includes(q)).map(b=>`<tr><td><b>${b.id}</b></td><td>${esc(b.customer)}<small>${esc(b.phone||'')}</small></td><td>${new Date(b.date).toLocaleDateString('en-IN')}</td><td>${money(b.total)}</td><td>${money(b.paid)}</td><td><span class="status ${b.balance?'udhar':''}">${b.balance?'Partial / Udhar':'Paid'}</span></td><td><button class="btn ghost" onclick="openBill('${esc(b.id)}')">View</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No bills found.</td></tr>'};function renderUdhar(){
   const outstanding=bills.filter(b=>Number(b.balance||0)>0);
@@ -620,7 +670,7 @@ async function addCustomerPrompt(){
     toast('Could not save customer: '+(err?.message||String(err)));
   }
 }
-function saveSettings(){settings.shop=document.getElementById('setShop').value||"Friend's Bakery";settings.phone=document.getElementById('setPhone').value;settings.address=document.getElementById('setAddress').value;settings.upi=document.getElementById('setUpi').value;settings.footer=document.getElementById('setFooter').value;save();renderDashboard();toast('Shop settings saved')};function setAccent(c){settings.accent=c;save();toast('Invoice color selected')};function exportCSV(){let rows=[['Bill','Customer','Phone','Date','Total','Paid','Balance'],...bills.map(b=>[b.id,b.customer,b.phone,new Date(b.date).toISOString(),b.total,b.paid,b.balance])];download('friends-bakery-sales.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')};function exportBackup(){download('friends-bakery-backup.json',JSON.stringify({products,bills,customers,settings},null,2),'application/json')};function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)};function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveSettings(){settings.shop=document.getElementById('setShop').value||"Friend's Bakery";settings.phone=document.getElementById('setPhone').value;settings.address=document.getElementById('setAddress').value;settings.upi=document.getElementById('setUpi').value;settings.footer=document.getElementById('setFooter').value;save();renderDashboard();toast('Shop settings saved')};function setAccent(c){settings.accent=c;save();toast('Invoice color selected')};function exportCSV(){let rows=[['Bill','Customer','Phone','Date','Total','Paid','Balance','Loyalty points redeemed'],...bills.map(b=>[b.id,b.customer,b.phone,new Date(b.date).toISOString(),b.total,b.paid,b.balance,b.loyaltyPointsRedeemed||0])];download('friends-bakery-sales.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')};function exportBackup(){download('friends-bakery-backup.json',JSON.stringify({products,bills,customers,settings},null,2),'application/json')};function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)};function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function signOutUser(){
   const { error } = await supabaseClient.auth.signOut();
   if (error) { toast(error.message); return; }
@@ -1171,6 +1221,12 @@ function findCustomerByPhone(phone){
     return saved===digits||(saved.length>=10&&digits.length>=10&&saved.slice(-10)===digits.slice(-10));
   })||null;
 }
+function resetLoyaltyRedemption(){
+  const toggle=document.getElementById('redeemLoyaltyToggle');
+  const pointsInput=document.getElementById('redeemLoyaltyPoints');
+  if(toggle)toggle.checked=false;
+  if(pointsInput){pointsInput.value='0';pointsInput.disabled=true}
+}
 function renderBillCustomerInfo(){
   const phoneInput=document.getElementById('billPhone');
   const panel=document.getElementById('billCustomerSnapshot');
@@ -1178,7 +1234,7 @@ function renderBillCustomerInfo(){
   const phone=phoneInput.value.trim();
   const status=document.getElementById('billCustomerStatus');
   const catalogActions=document.getElementById('billCatalogActions');
-  if(!phone){panel.hidden=true;return}
+  if(!phone){panel.hidden=true;resetLoyaltyRedemption();renderCart();return}
   panel.hidden=false;
   const phoneKey=phone.replace(/\D/g,'');
   if(panel.dataset.lookupPhone&&panel.dataset.lookupPhone!==phoneKey){
@@ -1186,11 +1242,15 @@ function renderBillCustomerInfo(){
       const input=document.getElementById(id);
       if(input.dataset.autoFilled==='true'){input.value='';delete input.dataset.autoFilled}
     });
+    resetLoyaltyRedemption();
   }
   panel.dataset.lookupPhone=phoneKey;
   if(!isValidCustomerPhone(phone)){
     status.textContent='Enter a valid phone number to look up this customer.';
     catalogActions.hidden=true;
+    document.getElementById('billLoyaltyRedeem').style.display='none';
+    resetLoyaltyRedemption();
+    renderCart();
     return;
   }
   const customer=findCustomerByPhone(phone);
@@ -1211,7 +1271,24 @@ function renderBillCustomerInfo(){
   status.textContent=customer
     ?`${customer.name} · Current Udhar: ${money(due)} · Loyalty points: ${points}`
     :`New customer · Current Udhar: ${money(due)} · Loyalty points: 0`;
+  const redemption=document.getElementById('billLoyaltyRedeem');
+  const redeemToggle=document.getElementById('redeemLoyaltyToggle');
+  const redeemInput=document.getElementById('redeemLoyaltyPoints');
+  const redeemHint=document.getElementById('billLoyaltyRedeemHint');
+  if(customer&&points>0){
+    redemption.style.display='';
+    redeemToggle.disabled=false;
+    redeemInput.disabled=!redeemToggle.checked;
+    const max=totals().maxRedeemablePoints;
+    redeemInput.max=String(max);
+    if(Number(redeemInput.value||0)>max)redeemInput.value=String(max);
+    redeemHint.textContent=`Available: ${points} points · Up to ${max} point${max===1?'':'s'} on this bill.`;
+  }else{
+    redemption.style.display='none';
+    resetLoyaltyRedemption();
+  }
   catalogActions.hidden=false;
+  renderCart();
 }
 function initializeBillingTools(){
   const phone=document.getElementById('billPhone');
@@ -1222,6 +1299,14 @@ function initializeBillingTools(){
     phone.addEventListener('input',renderBillCustomerInfo);
     document.getElementById('billCustomer').addEventListener('input',event=>{delete event.currentTarget.dataset.autoFilled;updatePaymentPreview()});
     document.getElementById('billAddress').addEventListener('input',event=>{delete event.currentTarget.dataset.autoFilled;updatePaymentPreview()});
+  }
+  const snapshot=document.getElementById('billCustomerSnapshot');
+  if(snapshot&&!document.getElementById('billLoyaltyRedeem')){
+    snapshot.insertAdjacentHTML('beforeend',`<div class="field" id="billLoyaltyRedeem" style="display:none"><label style="text-transform:none;letter-spacing:0"><input id="redeemLoyaltyToggle" type="checkbox" style="width:auto;margin-right:6px" onchange="toggleLoyaltyRedemption()"> Redeem loyalty points · 1 point = ₹1</label><div class="field" style="margin:8px 0"><label for="redeemLoyaltyPoints">Points to redeem</label><input id="redeemLoyaltyPoints" type="number" min="0" step="1" value="0" disabled oninput="renderCart()"></div><small id="billLoyaltyRedeemHint" class="muted"></small></div>`);
+  }
+  const taxRow=document.getElementById('taxRow');
+  if(taxRow&&!document.getElementById('loyaltyDiscountRow')){
+    taxRow.insertAdjacentHTML('afterend','<div class="totalrow" id="loyaltyDiscountRow" style="display:none"><span>Loyalty redeemed (<b id="loyaltyRedeemedCount">0</b> pts)</span><b id="loyaltyDiscountVal">−₹0.00</b></div>');
   }
   const upiField=document.getElementById('setUpi')?.closest('.field');
   if(upiField&&!document.getElementById('shopLogoPreview')){
