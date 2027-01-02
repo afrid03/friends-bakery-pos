@@ -50,7 +50,7 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 <section class="page" id="billing"><h2 class="sectiontitle">Create a new bill</h2><p class="sectiondesc">Tap products to add them. Adjust quantities and collect payment your way.</p><div class="billing-layout"><div class="panel"><input id="productSearch" class="search" placeholder="⌕  Search products by name or category…" oninput="renderProducts()"><div class="categoryrow" id="categories"></div><div class="productgrid" id="productGrid"></div></div><div class="panel cart"><div class="panelhead"><h3>Current bill</h3><button class="btn ghost" onclick="clearCart()">Clear</button></div><div class="field"><label>Customer name</label><input id="billCustomer" placeholder="Walk-in customer"></div><div class="field"><label>Phone number (optional)</label><input id="billPhone" placeholder="10-digit mobile number" inputmode="numeric"></div><div id="cartItems" class="cartitems"><div class="empty">Your bill is empty. Add products to get started.</div></div><div class="field" id="discountField"><label>Discount (₹) · Owner/Manager</label><input id="discount" type="number" min="0" value="0" oninput="renderCart()"></div><div class="totals"><div class="totalrow"><span>Subtotal</span><b id="subtotal">₹0.00</b></div><div class="totalrow"><span>Discount</span><b id="discountVal">−₹0.00</b></div><div class="totalrow" id="taxRow" style="display:none"><span>GST</span><b id="taxAmount">₹0.00</b></div><div class="totalrow grand"><span>Total</span><b id="grandTotal">₹0.00</b></div></div><button class="btn lime full" onclick="openPayment()">Continue to payment →</button></div></div></section>
 <section class="page" id="products"><div class="panelhead"><div><h2 class="sectiontitle">Product catalogue</h2><p class="sectiondesc">Manage products for any kind of shop.</p></div><button class="btn lime" onclick="addProductPrompt()">＋ Add product</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="productTable"></tbody></table></div></div></section>
 <section class="page" id="history"><h2 class="sectiontitle">Sales & bills</h2><p class="sectiondesc">Your saved transactions, payment methods and outstanding balances.</p><div class="panel"><div class="panelhead"><input class="search" style="max-width:320px" id="billSearch" placeholder="Search bill or customer…" oninput="renderHistory()"><button class="btn secondary" onclick="exportCSV()">↓ Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Bill no.</th><th>Customer</th><th>Date</th><th>Total</th><th>Paid</th><th>Payment</th><th>Action</th></tr></thead><tbody id="historyTable"></tbody></table></div></div></section>
-<section class="page" id="udhar"><h2 class="sectiontitle">Udhar collection</h2><p class="sectiondesc">View customer balances, review payment history, and record collections.</p><div class="panel"><div class="panelhead"><input id="udharSearch" class="search" style="max-width:320px" placeholder="Search customer or bill…" oninput="renderUdhar()"><select id="udharSort" class="search" style="max-width:220px" onchange="renderUdhar()"><option value="oldest">Oldest first</option><option value="newest">Newest first</option><option value="high">Balance: high to low</option><option value="low">Balance: low to high</option></select></div><div class="tablewrap"><table><thead><tr><th>Bill no.</th><th>Customer</th><th>Bill total</th><th>Paid</th><th>Balance due</th><th>Action</th></tr></thead><tbody id="udharTable"></tbody></table></div></div></section>
+<section class="page" id="udhar"><h2 class="sectiontitle">Udhar collection</h2><p class="sectiondesc">View customer balances, review payment history, and record collections.</p><div class="panel"><div class="panelhead"><input id="udharSearch" class="search" style="max-width:320px" placeholder="Search customer or bill…" oninput="renderUdhar()"><select id="udharSort" class="search" style="max-width:220px" onchange="renderUdhar()"><option value="oldest">Oldest first</option><option value="newest">Newest first</option><option value="high">Balance: high to low</option><option value="low">Balance: low to high</option></select></div><div class="tablewrap"><table><thead><tr><th>Bill no.</th><th>Customer · contact details</th><th>Bill total</th><th>Paid</th><th>Balance due</th><th>Action</th></tr></thead><tbody id="udharTable"></tbody></table></div></div></section>
 <section class="page" id="customers"><div class="panelhead"><div><h2 class="sectiontitle">Customers</h2><p class="sectiondesc">Earn 1 loyalty point per ₹100 actually paid; smaller spends carry forward.</p></div><button class="btn lime" onclick="addCustomerPrompt()">＋ Add customer</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Total purchases</th><th>Pending</th><th>Loyalty points</th><th>Statement</th></tr></thead><tbody id="customerTable"></tbody></table></div></div></section>
 <section class="page" id="settings"><h2 class="sectiontitle">Shop settings</h2><p class="sectiondesc">Manage bakery details, GST, invoices, and payment display.</p><div class="settingsgrid"><div class="settingcard"><h3>Shop information</h3><p>This information appears on printed and shared bills.</p><div class="field"><label>Shop name</label><input id="setShop" value="Friend's Bakery"></div><div class="field"><label>Phone</label><input id="setPhone" placeholder="Shop phone"></div><div class="field"><label>Address</label><input id="setAddress" placeholder="Shop address"></div><div class="field"><label>UPI ID</label><input id="setUpi" placeholder="yourname@upi"></div><button class="btn lime" onclick="saveSettings()">Save shop details</button></div><div class="settingcard"><h3>GST and invoices</h3><p>GST is added on top of listed prices and displayed separately on the bill.</p><div class="field"><label>GSTIN (optional)</label><input id="setGstNumber" placeholder="GST registration number"></div><div class="field"><label>Invoice prefix</label><input id="setInvoicePrefix" value="FB"></div><div class="field"><label><input id="setGstEnabled" type="checkbox" style="width:auto;margin-right:8px">Enable GST for new bills</label></div><div class="swatches"><button class="swatch" style="background:#137b50" onclick="setAccent('#137b50')"></button><button class="swatch" style="background:#3156b8" onclick="setAccent('#3156b8')"></button><button class="swatch" style="background:#b35c2c" onclick="setAccent('#b35c2c')"></button><button class="swatch" style="background:#7439a6" onclick="setAccent('#7439a6')"></button></div><div class="field"><label>Invoice footer note</label><input id="setFooter" value="Thank you for shopping with us!"></div><button class="btn secondary" onclick="saveSettings()">Save invoice settings</button></div><div class="settingcard"><h3>Data & privacy</h3><p>Cloud records are scoped to your bakery. No payment is processed or automatically verified by this app. Keep a regular backup of your records.</p><button class="btn secondary" onclick="exportBackup()">Download data backup</button><button class="btn ghost" style="margin-left:8px" onclick="showPriceAudit()">Price override audit</button></div><div class="settingcard"><h3>About Friend's Bakery POS</h3><p>Online-first bakery billing with staff roles, inventory, customer accounts and Udhar collections.</p><p class="tiny">INR · Supabase cloud data</p></div></div></section>
 </main></div><nav class="mobilebar"><button class="active" data-page="dashboard"><span>▦</span>Home</button><button data-page="billing"><span>＋</span>New bill</button><button data-page="products"><span>▤</span>Products</button><button data-page="history"><span>◷</span>Bills</button><button data-page="settings"><span>⚙</span>Settings</button></nav>
@@ -61,7 +61,9 @@ th{color:#66776c!important;border-bottom-color:#e1e8e3!important}td{color:#34443
 <script>
    const SUPABASE_URL = 'https://thdfalxdcbydaoiukmrj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_OhbV9TpJzmCLjFfV6IRI9A_pFPd8gQv';
-   const publicCatalogMode = new URLSearchParams(location.search).get('catalog') === '1';
+   const PUBLIC_CATALOG_URL = 'https://www.friendsbakery.tech/catalog';
+   const publicCatalogMode = new URLSearchParams(location.search).get('catalog') === '1'
+     || location.pathname.replace(/\/+$/, '') === '/catalog';
 
    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,
      publicCatalogMode?{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}:{});
@@ -959,7 +961,15 @@ async function collectUdhar(invoiceNumber){
 function renderUdhar(){
   const search=(document.getElementById('udharSearch')?.value||'').trim().toLowerCase();
   const sort=document.getElementById('udharSort')?.value||'oldest';
-  const outstanding=bills.filter(bill=>Number(bill.balance||0)>0&&(`${bill.id} ${bill.customer} ${bill.phone||''}`).toLowerCase().includes(search));
+  const customerForBill=bill=>customers.find(customer=>
+    (bill.customerId&&customer.id===bill.customerId)
+    ||(bill.phone&&customer.phone===bill.phone)
+  )||findCustomerByPhone(bill.phone);
+  const outstanding=bills.filter(bill=>{
+    const customer=customerForBill(bill);
+    const details=`${bill.id} ${customer?.name||bill.customer||''} ${customer?.phone||bill.phone||''} ${customer?.address||bill.address||''}`;
+    return Number(bill.balance||0)>0&&details.toLowerCase().includes(search);
+  });
   outstanding.sort((a,b)=>{
     if(sort==='high')return b.balance-a.balance;
     if(sort==='low')return a.balance-b.balance;
@@ -967,9 +977,14 @@ function renderUdhar(){
   });
   document.getElementById('udharTable').innerHTML=outstanding.map(bill=>{
     const methods=bill.payments.map(payment=>`${esc(payment.method)} ${money(payment.amount)}`).join(', ');
-    const phone=whatsappNumber(bill.phone);
-    const reminder=`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${bill.customer}, this is a payment reminder from ${settings.shop}. Your outstanding balance is ${money(bill.balance)} for bill ${bill.id}. Thank you.`)}`;
-    return `<tr><td><b>${esc(bill.id)}</b><small>${new Date(bill.date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</small></td><td>${esc(bill.customer)}<small>${esc(bill.phone||'')}</small><small>${methods||'No payments yet'}</small></td><td>${money(bill.total)}</td><td>${money(bill.paid)}</td><td><b>${money(bill.balance)}</b></td><td><button class="btn lime" onclick="collectUdhar('${bill.cloudSaleId}')">Collect payment</button>${phone?` <a class="btn ghost" href="${reminder}" target="_blank" rel="noopener noreferrer">WhatsApp reminder</a>`:''}</td></tr>`;
+    const customer=customerForBill(bill);
+    const name=customer?.name||bill.customer||'Customer details not saved';
+    const phoneValue=customer?.phone||bill.phone||'';
+    const address=customer?.address||bill.address||'';
+    const points=Number(customer?.loyalty_points||0);
+    const phone=whatsappNumber(phoneValue);
+    const reminder=`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${name}, this is a payment reminder from ${settings.shop}. Your outstanding balance is ${money(bill.balance)} for bill ${bill.id}. Thank you.`)}`;
+    return `<tr><td><b>${esc(bill.id)}</b><small>${new Date(bill.date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</small></td><td><b>${esc(name)}</b><small>Phone: ${esc(phoneValue||'Not on record')}</small><small>Address: ${esc(address||'Not on record')}</small><small>Loyalty: ${points} point${points===1?'':'s'}</small><small>${methods||'No payments yet'}</small></td><td>${money(bill.total)}</td><td>${money(bill.paid)}</td><td><b>${money(bill.balance)}</b></td><td><button class="btn lime" onclick="collectUdhar('${bill.cloudSaleId}')">Collect payment</button>${phone?` <a class="btn ghost" href="${reminder}" target="_blank" rel="noopener noreferrer">WhatsApp reminder</a>`:''}</td></tr>`;
   }).join('')||'<tr><td colspan="6" class="empty">No outstanding Udhar balances match this search.</td></tr>';
 }
 function renderCustomers(){
@@ -1218,7 +1233,7 @@ async function removeShopLogo(){
   if(removeError){toast('Logo removed from the shop, but the stored file could not be deleted: '+removeError.message);return}
   toast('Shop logo removed');
 }
-function publicCatalogUrl(){return `${location.origin}${location.pathname}?catalog=1`}
+function publicCatalogUrl(){return PUBLIC_CATALOG_URL}
 function ensureCatalogShareModal(){
   let modal=document.getElementById('catalogShareModal');
   if(modal)return modal;

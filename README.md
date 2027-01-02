@@ -72,6 +72,8 @@ Import `afrid03/friends-bakery-pos` into Vercel, choose the **Other** framework
 preset, leave the build command empty, and use `.` as the output directory.
 The repository's root `index.html` is the entry point. Connect the Vercel
 project to the `main` branch to enable automatic deployments after pushes.
+The public product catalogue is available at
+<https://www.friendsbakery.tech/catalog>.
 
 ## Operational notes
 
